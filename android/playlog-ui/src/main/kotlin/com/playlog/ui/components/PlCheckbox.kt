@@ -23,6 +23,8 @@ import com.playlog.ui.tokens.PlStroke
 /**
  * The Playlog checkbox (playlogDS COMPONENT-SPECS "Checkbox"): 18 dp box, radius 2, 1.5 dp edge;
  * checked fills with primary and shows the check glyph. The label and the whole row toggle it.
+ * [indeterminate] (a "select all" over a partly chosen list) fills like checked with a 10 x 2 dp dash instead of the
+ * check; screen readers hear "partially checked", and a tap reports `true`. [checked] is ignored while it is set.
  * Pass a [label], or a [contentDescription] when there is no visible label.
  */
 @Composable
@@ -35,6 +37,7 @@ fun PlCheckbox(
     contentDescription: String? = null,
     enabled: Boolean = true,
     invalid: Boolean = false,
+    indeterminate: Boolean = false,
 ) {
     require(label != null || contentDescription != null) { "A checkbox needs a label or a contentDescription." }
     val c = PlaylogTheme.colors
@@ -50,11 +53,13 @@ fun PlCheckbox(
         // The box sits 1 dp below the label's first line (20 dp line, 18 dp box).
         controlTopInset = 1.dp,
         modifier = modifier,
+        indeterminate = indeterminate,
     ) { state ->
-        val fillTarget = if (checked) (if (state.active) c.primaryHover else c.primary) else c.surface
+        val on = checked || indeterminate
+        val fillTarget = if (on) (if (state.active) c.primaryHover else c.primary) else c.surface
         val edgeTarget = when {
             invalid -> c.dangerText
-            checked -> fillTarget
+            on -> fillTarget
             state.active -> c.ink
             else -> c.borderStrong
         }
@@ -68,7 +73,12 @@ fun PlCheckbox(
                 .border(PlStroke.checkboxBorderWidth, edge, shape),
             contentAlignment = Alignment.Center,
         ) {
-            if (checked) PlIcon(PlIcons.Check, contentDescription = null, size = 14.dp, tint = c.onPrimary)
+            if (indeterminate) {
+                // A 10 x 2 dp rounded dash (no glyph for it in the icon set).
+                Box(Modifier.size(width = 10.dp, height = 2.dp).background(c.onPrimary, RoundedCornerShape(1.dp)))
+            } else if (checked) {
+                PlIcon(PlIcons.Check, contentDescription = null, size = 14.dp, tint = c.onPrimary)
+            }
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import com.playlog.ui.theme.PlaylogTheme
 import com.playlog.ui.tokens.PlOpacity
@@ -43,6 +45,7 @@ internal fun PlChoiceRow(
     controlRadius: Dp,
     controlTopInset: Dp,
     modifier: Modifier = Modifier,
+    indeterminate: Boolean = false,
     control: @Composable (PlInteraction) -> Unit,
 ) {
     val c = PlaylogTheme.colors
@@ -52,6 +55,16 @@ internal fun PlChoiceRow(
         // A radio: one item of a selectableGroup; choosing an item never turns it off.
         Modifier.selectable(
             selected = value,
+            interactionSource = interaction,
+            indication = null,
+            enabled = enabled,
+            role = role,
+            onClick = { onValueChange(true) },
+        )
+    } else if (indeterminate) {
+        // Partly checked: screen readers hear "partially checked"; a tap turns it fully on.
+        Modifier.triStateToggleable(
+            state = ToggleableState.Indeterminate,
             interactionSource = interaction,
             indication = null,
             enabled = enabled,

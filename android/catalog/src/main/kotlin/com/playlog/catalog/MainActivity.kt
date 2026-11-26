@@ -65,11 +65,20 @@ import com.playlog.ui.components.PlTabs
 import com.playlog.ui.components.PlTabsVariant
 import com.playlog.ui.components.PlButtonSize
 import com.playlog.ui.components.PlButtonVariant
+import com.playlog.ui.components.PlAccordion
+import com.playlog.ui.components.PlAccordionItem
 import com.playlog.ui.components.PlCheckbox
+import com.playlog.ui.components.PlRangeSlider
+import com.playlog.ui.components.PlSeparator
+import com.playlog.ui.components.PlSlider
+import com.playlog.ui.components.PlToggleGroup
+import com.playlog.ui.components.PlToggleItem
+import com.playlog.ui.components.PlToggleVariant
 import com.playlog.ui.components.PlIconButton
 import com.playlog.ui.components.PlSwitch
 import com.playlog.ui.components.PlTextField
 import com.playlog.ui.icons.PlIcons
+import kotlin.math.roundToInt
 import com.playlog.ui.theme.PlaylogTheme
 import com.playlog.ui.tokens.PlSpacing
 import com.playlog.ui.tokens.PlTypeStyles
@@ -99,6 +108,13 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var city by remember { mutableStateOf<String?>(null) }
     var showAlert by remember { mutableStateOf(false) }
     var showSheet by remember { mutableStateOf(false) }
+    var budget by remember { mutableStateOf(250f) }
+    var price by remember { mutableStateOf(200f..800f) }
+    var view by remember { mutableStateOf(setOf("list")) }
+    var format by remember { mutableStateOf(setOf("bold")) }
+    var range by remember { mutableStateOf(setOf("week")) }
+    var screens by remember { mutableStateOf(mapOf("Sudirman Billboard" to true, "Blok M Station" to false, "Senayan Plaza" to true)) }
+    var notes by remember { mutableStateOf("") }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -303,6 +319,55 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
                 actions = { PlButton("New campaign", onClick = {}) },
             )
         }
+
+        Text("SLIDER", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlSlider(budget, { budget = it }, label = "Daily budget", showValue = true, valueRange = 0f..1000f, step = 10f, valueFormatter = { "Rp ${it.roundToInt()}K" })
+        PlRangeSlider(price, { price = it }, label = "Price range", showValue = true, valueRange = 0f..1000f, step = 50f, valueFormatter = { "${it.roundToInt()}K" }, thumbNames = listOf("Minimum price", "Maximum price"))
+        PlSlider(0.6f, {}, label = "Disabled", showValue = true, enabled = false)
+
+        Text("TOGGLE GROUP", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlToggleGroup(
+            items = listOf(PlToggleItem("list", "List", PlIcons.Clipboard), PlToggleItem("grid", "Grid", PlIcons.Browser), PlToggleItem("map", "Map", PlIcons.Location)),
+            selected = view, onSelectedChange = { view = it }, contentDescription = "View",
+        )
+        PlToggleGroup(
+            items = listOf(
+                PlToggleItem("bold", icon = PlIcons.Star, contentDescription = "Bold"),
+                PlToggleItem("italic", icon = PlIcons.Edit, contentDescription = "Italic"),
+                PlToggleItem("link", icon = PlIcons.Globe, contentDescription = "Link"),
+            ),
+            selected = format, onSelectedChange = { format = it }, multiple = true, contentDescription = "Formatting",
+        )
+        PlToggleGroup(
+            items = listOf(PlToggleItem("day", "Day"), PlToggleItem("week", "Week"), PlToggleItem("month", "Month")),
+            selected = range, onSelectedChange = { range = it }, variant = PlToggleVariant.Plain, expand = true, contentDescription = "Range",
+        )
+        PlToggleGroup(
+            items = listOf(PlToggleItem("day", "Day"), PlToggleItem("week", "Week"), PlToggleItem("month", "Month", enabled = false)),
+            selected = range, onSelectedChange = { range = it }, spacing = 8.dp, contentDescription = "Range, separate",
+        )
+
+        Text("ACCORDION", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlAccordion(
+            initiallyOpen = setOf(0),
+            items = listOf(
+                PlAccordionItem("How is reach counted?") { Text("Reach is the number of unique devices seen within range of a screen while it was playing.") },
+                PlAccordionItem("How often is data updated?") { Text("Every 15 minutes. Late data from offline screens is added when they reconnect.") },
+                PlAccordionItem("Can I export a report?") { Text("Yes. Open any report and choose Export to get a CSV or a PDF.") },
+                PlAccordionItem("Archived question", enabled = false) { Text("Hidden.") },
+            ),
+        )
+
+        Text("SELECT ALL AND TEXTAREA", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        val all = screens.values.all { it }
+        val none = screens.values.none { it }
+        PlCheckbox(checked = all, onCheckedChange = { on -> screens = screens.mapValues { on } }, label = "Select all screens", indeterminate = !all && !none)
+        screens.forEach { (screen, on) ->
+            PlCheckbox(checked = on, onCheckedChange = { screens = screens + (screen to it) }, label = screen, modifier = Modifier.padding(start = PlSpacing.space6))
+        }
+        PlSeparator()
+        PlTextField(notes, { notes = it }, label = "Notes", placeholder = "Anything the team should know?", hint = "Grows as you type.", multiline = true)
+        PlTextField("", {}, label = "Notes (error)", multiline = true, errorText = "Add at least one sentence.")
 
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)
         PlCheckbox(checked = agreed, onCheckedChange = { agreed = it }, label = "I agree to the terms")

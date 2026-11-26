@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
 import com.playlog.ui.foundation.plFastTween
 import com.playlog.ui.foundation.plBorderBox
 import com.playlog.ui.foundation.plFocusRing
@@ -46,7 +47,8 @@ enum class PlTextFieldSize { Sm, Md }
 /**
  * The Playlog text field (web `Input` inside a `Field`): optional label above, the field, and a
  * hint or error below. The error replaces the hint and turns the edge danger-text; the fill stays
- * card. The focus ring shows on any focus, as browsers do for inputs (docs/MOBILE-SPECS.md).
+ * card. The focus ring shows on any focus, as browsers do for inputs (docs/MOBILE-SPECS.md). [multiline] makes it a
+ * textarea: at least 80 dp high, text at the top, growing with its content (overrides [singleLine] and [maxLines]).
  * Label, value and hint or error are one node for screen readers.
  */
 // BasicTextField(value, onValueChange) and VisualTransformation are deprecated in favour of the state-based
@@ -67,6 +69,7 @@ fun PlTextField(
     singleLine: Boolean = true,
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     minLines: Int = 1,
+    multiline: Boolean = false,
     size: PlTextFieldSize = PlTextFieldSize.Md,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -84,7 +87,12 @@ fun PlTextField(
     }
     val edge by animateColorAsState(edgeTarget, plFastTween(), label = "edge")
     val shape = RoundedCornerShape(PlRadius.md)
-    val height = if (size == PlTextFieldSize.Md) PlSize.controlHeight else PlSize.controlHeightSm
+    // A textarea: at least 80 dp high, text at the top, grows with its content, the keyboard offers a new-line key.
+    val height = when {
+        multiline -> 80.dp
+        size == PlTextFieldSize.Md -> PlSize.controlHeight
+        else -> PlSize.controlHeightSm
+    }
     val below = errorText ?: hint
 
     Column(
@@ -98,8 +106,8 @@ fun PlTextField(
             onValueChange = onValueChange,
             enabled = enabled,
             readOnly = readOnly,
-            singleLine = singleLine,
-            maxLines = maxLines,
+            singleLine = singleLine && !multiline,
+            maxLines = if (multiline) Int.MAX_VALUE else maxLines,
             minLines = minLines,
             textStyle = PlTypeStyles.bodySm.copy(color = c.ink),
             cursorBrush = SolidColor(c.primary),
@@ -125,7 +133,7 @@ fun PlTextField(
                         .background(c.surface, shape)
                         .plBorderBox(PlStroke.borderWidth, edge, shape)
                         .padding(horizontal = PlSpacing.space3, vertical = PlSpacing.space2),
-                    contentAlignment = Alignment.CenterStart,
+                    contentAlignment = if (multiline) Alignment.TopStart else Alignment.CenterStart,
                 ) {
                     if (value.isEmpty() && placeholder != null) {
                         Text(placeholder, style = PlTypeStyles.bodySm, color = c.inkMuted)

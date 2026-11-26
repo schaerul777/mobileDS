@@ -32,6 +32,13 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlToggleVariant
+import com.playlog.ui.components.PlToggleItem
+import com.playlog.ui.components.PlToggleGroup
+import com.playlog.ui.components.PlSlider
+import com.playlog.ui.components.PlRangeSlider
+import com.playlog.ui.components.PlAccordionItem
+import com.playlog.ui.components.PlAccordion
 import com.playlog.ui.components.PlTrend
 import com.playlog.ui.components.PlStatCard
 import com.playlog.ui.components.PlSkeletonGroup
@@ -114,6 +121,10 @@ class ScreenshotTest {
     @Test fun batch5Light() = captureFrozen(dark = false, name = "batch5_light") { Batch5() }
 
     @Test fun batch5Dark() = captureFrozen(dark = true, name = "batch5_dark") { Batch5() }
+
+    @Test fun batch6Light() = captureScreen(dark = false, name = "batch6_light") { Batch6() }
+
+    @Test fun batch6Dark() = captureScreen(dark = true, name = "batch6_dark") { Batch6() }
 
     @Test fun shellLight() = captureScreen(dark = false, name = "batch3_shell_light") { Shell() }
 
@@ -373,5 +384,32 @@ private fun Batch5() {
                 actions = { PlButton("Clear filters", onClick = {}, variant = PlButtonVariant.Outline) },
             )
         }
+    }
+}
+
+@Composable
+private fun Batch6() {
+    val c = PlaylogTheme.colors
+    Column(
+        Modifier.background(c.bg).padding(PlSpacing.space4).width(379.dp),
+        verticalArrangement = Arrangement.spacedBy(PlSpacing.space3),
+    ) {
+        PlSlider(250f, {}, label = "Daily budget", showValue = true, valueRange = 0f..1000f, step = 10f, valueFormatter = { "Rp ${it.toInt()}K" })
+        PlRangeSlider(200f..800f, {}, label = "Price range", showValue = true, valueRange = 0f..1000f, step = 50f)
+        PlSlider(0.6f, {}, label = "Disabled", showValue = true, enabled = false)
+        PlToggleGroup(listOf(PlToggleItem("list", "List", PlIcons.Clipboard), PlToggleItem("grid", "Grid", PlIcons.Browser), PlToggleItem("map", "Map", PlIcons.Location)), setOf("grid"), {})
+        PlToggleGroup(listOf(PlToggleItem("day", "Day"), PlToggleItem("week", "Week"), PlToggleItem("month", "Month")), setOf("week"), {}, variant = PlToggleVariant.Plain, expand = true)
+        PlToggleGroup(listOf(PlToggleItem("day", "Day"), PlToggleItem("week", "Week"), PlToggleItem("month", "Month", enabled = false)), setOf("day"), {}, spacing = 8.dp)
+        PlAccordion(
+            initiallyOpen = setOf(0),
+            items = listOf(
+                PlAccordionItem("How is reach counted?") { Text("Reach is the number of unique devices seen within range of a screen while it was playing.") },
+                PlAccordionItem("How often is data updated?") { Text("Every 15 minutes.") },
+                PlAccordionItem("Archived question", enabled = false) { Text("Hidden.") },
+            ),
+        )
+        PlCheckbox(checked = false, onCheckedChange = {}, label = "Select all screens", indeterminate = true)
+        PlCheckbox(checked = true, onCheckedChange = {}, label = "Sudirman Billboard", modifier = Modifier.padding(start = PlSpacing.space6))
+        PlTextField("", {}, label = "Notes", placeholder = "Anything the team should know?", hint = "Grows as you type.", multiline = true)
     }
 }
