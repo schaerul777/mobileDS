@@ -19,7 +19,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -31,6 +33,12 @@ import com.playlog.ui.theme.PlaylogTheme
 import com.playlog.ui.tokens.PlRadius
 import com.playlog.ui.tokens.PlSpacing
 import kotlinx.coroutines.launch
+
+/**
+ * Closes the enclosing [PlBottomSheet] the way its close button does: the sheet slides away, then `onDismissRequest`
+ * is called. Read it inside the sheet's content (for a list of choices that should close on pick).
+ */
+val LocalPlBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
  * The Playlog bottom sheet (playlogDS COMPONENT-SPECS "Drawer"): full width, radius 8 on the top corners, popover
@@ -88,6 +96,7 @@ fun PlBottomSheet(
             null
         },
     ) {
+        CompositionLocalProvider(LocalPlBottomSheetClose provides close) {
         Box(Modifier.heightIn(max = screenHeight - PlSpacing.space7)) {
             Column(
                 Modifier
@@ -115,6 +124,7 @@ fun PlBottomSheet(
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = if (showHandle) 0.dp else 12.dp, end = 12.dp),
                 )
             }
+        }
         }
     }
 }

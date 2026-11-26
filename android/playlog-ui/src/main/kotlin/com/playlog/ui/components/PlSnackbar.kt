@@ -36,9 +36,10 @@ import kotlinx.coroutines.delay
 
 /**
  * Snackbar status, shown as an icon in the matching *-text color plus the words of the title (playlogDS
- * COMPONENT-SPECS "Toast"). [Error] uses the danger colors.
+ * COMPONENT-SPECS "Toast"). [Error] uses the danger colors. [Loading] shows a spinner and stays until you dismiss it
+ * (`hostState.currentSnackbarData?.dismiss()`), then show the result in a new snackbar.
  */
-enum class PlSnackbarStatus { None, Success, Info, Warning, Error }
+enum class PlSnackbarStatus { None, Success, Info, Warning, Error, Loading }
 
 /** How long a snackbar stays, as the web toast. */
 const val PlSnackbarMillis = 6000L
@@ -69,7 +70,13 @@ suspend fun SnackbarHostState.showPlSnackbar(
     status: PlSnackbarStatus = PlSnackbarStatus.None,
     actionLabel: String? = null,
     showCloseButton: Boolean = false,
-): SnackbarResult = showSnackbar(PlSnackbarVisuals(title, description, status, showCloseButton, actionLabel))
+): SnackbarResult = showSnackbar(
+    PlSnackbarVisuals(
+        title, description, status, showCloseButton, actionLabel,
+        // A loading snackbar stays until it is dismissed.
+        duration = if (status == PlSnackbarStatus.Loading) SnackbarDuration.Indefinite else SnackbarDuration.Long,
+    ),
+)
 
 /**
  * Put this where snackbars appear, usually `Scaffold(snackbarHost = { PlSnackbarHost(state) })`. On phones the
@@ -83,6 +90,7 @@ fun PlSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) 
         // Our own timer: 6 s, stretched for accessibility services. The host's own timer is longer.
         val accessibility = LocalAccessibilityManager.current
         LaunchedEffect(data) {
+            if (visuals?.status == PlSnackbarStatus.Loading) return@LaunchedEffect
             val millis = accessibility?.calculateRecommendedTimeoutMillis(
                 PlSnackbarMillis,
                 containsIcons = visuals?.status != PlSnackbarStatus.None,
@@ -116,6 +124,7 @@ fun PlSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         PlSnackbarStatus.Info -> PlIcons.Info to c.infoText
         PlSnackbarStatus.Warning -> PlIcons.Warning to c.warningText
         PlSnackbarStatus.Error -> PlIcons.AlertCircle to c.dangerText
+        PlSnackbarStatus.Loading -> null to c.ink
     }
     val shape = RoundedCornerShape(PlRadius.md)
 
@@ -128,6 +137,7 @@ fun PlSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3),
     ) {
         if (icon != null) PlIcon(icon, contentDescription = null, tint = ink)
+        if (status == PlSnackbarStatus.Loading) PlSpinner(tint = c.ink, contentDescription = null)
         Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
             Text(title, style = PlTypeStyles.bodySmBold, color = c.ink)
             visuals?.description?.let { Text(it, style = PlTypeStyles.bodySm, color = c.inkMuted) }

@@ -109,14 +109,18 @@ All other variant names (`secondary`, `outline`, `ghost`, `destructive`, `link`)
 
 ## Status (Compose)
 
-Ported and tested: batch 1 (`PlButton`, `PlIconButton`, `PlTextField`, `PlCheckbox`, `PlSwitch`), batch 2 (`PlBadge`, `PlCard`, `PlTabs`, `PlAlert`) and batch 3 (`PlDialog`, `PlAlertDialog`, `PlBottomSheet`, `PlSnackbarHost` with `showPlSnackbar`, `PlListItem` / `PlListGroup` / `PlListDivider`, `PlTopAppBar` with `PlBackButton`, `PlBottomNavBar`). The same variants, sizes and tokens as Flutter; Kotlin names drop the `default` workaround differently: enum entries are PascalCase (`PlButtonVariant.Primary`, `PlBadgeVariant.Brand`, `PlTabsVariant.Segmented`). Compose-specific notes:
+Ported and tested: batch 1 (`PlButton`, `PlIconButton`, `PlTextField`, `PlCheckbox`, `PlSwitch`), batch 2 (`PlBadge`, `PlCard`, `PlTabs`, `PlAlert`) batch 3 (`PlDialog`, `PlAlertDialog`, `PlBottomSheet`, `PlSnackbarHost` with `showPlSnackbar`, `PlListItem` / `PlListGroup` / `PlListDivider`, `PlTopAppBar` with `PlBackButton`, `PlBottomNavBar`) and batch 4 (`PlSpinner`, the `loading` state of buttons and snackbars, `PlRadioGroup`, `PlSelect`, `PlAvatar` / `PlAvatarGroup`). The same variants, sizes and tokens as Flutter; Kotlin names drop the `default` workaround differently: enum entries are PascalCase (`PlButtonVariant.Primary`, `PlBadgeVariant.Brand`, `PlTabsVariant.Segmented`). Compose-specific notes:
 
 - Borders **take up space** (`plBorderBox`), so a 24 dp padded card is 25 dp from its outer edge, as on the web and in Flutter.
 - `PlaylogTheme` also sets the default `Text` color (ink) and style (body-sm), so a plain `Text("...")` inside it looks right.
 - Overlays differ from Flutter in how they are driven, as is idiomatic: dialogs and sheets are composables you show while a state is true (`PlDialog(onDismissRequest = ...)`), snackbars go through `SnackbarHostState.showPlSnackbar(...)` with `PlSnackbarHost` in the Scaffold. Footer `actions` are `List<@Composable (Modifier) -> Unit>` so each button gets the `weight` or `fillMaxWidth` it needs.
 - Dialog: the window's own dim is switched off and the Playlog scrim is drawn instead; a tap on the panel does not reach the scrim. No autofocus on the alert dialog's action (a programmatic focus would draw the keyboard focus ring on touch).
 - The overlay shadow is an approximation (12 dp elevation tinted with the token color); Compose draws shadows from an elevation, not from `0 8px 24px`.
-- Snackbar: our own 6 s timer, stretched by the system's accessibility timeout; loading status arrives with the Spinner in batch 4.
+- Snackbar: our own 6 s timer, stretched by the system's accessibility timeout. `PlSnackbarStatus.Loading` stays until `hostState.currentSnackbarData?.dismiss()`.
+- Spinner: driven by frame time, not Compose's animation APIs, so it keeps turning when the user removes animations (the system animator scale would stop those). An endless animation never goes idle: tests with a spinner on screen set `mainClock.autoAdvance = false`.
+- Radio group: arrow keys select and focus the next enabled option (wrapping), but every option stays a Tab stop; Compose has no per-item skip-traversal flag, so the Flutter "only the selected option is a Tab stop" is not reproduced. A row only takes focus in keyboard input mode, as for any button-like control.
+- Select: closing after a pick slides the sheet away through `LocalPlBottomSheetClose`, available to any content of a `PlBottomSheet`.
+- Avatar: the photo is a `Painter` (no image loader dependency); to fall back to initials when a photo fails, switch between photo and no photo from your loader's state.
 - Top app bar: status bar icon colors are the app's job (`enableEdgeToEdge` with a `SystemBarStyle`), the bar only reserves the status bar inset.
 - Geometry tests that depend on text sizes run in Robolectric's native graphics mode (the legacy mode measures every glyph as 1 px wide).
 

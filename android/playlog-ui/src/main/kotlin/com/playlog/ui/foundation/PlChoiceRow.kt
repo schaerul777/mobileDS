@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -47,14 +48,26 @@ internal fun PlChoiceRow(
     val c = PlaylogTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectPlInteraction(enabled)
-    val toggle = Modifier.toggleable(
-        value = value,
-        interactionSource = interaction,
-        indication = null,
-        enabled = enabled,
-        role = role,
-        onValueChange = onValueChange,
-    )
+    val toggle = if (role == Role.RadioButton) {
+        // A radio: one item of a selectableGroup; choosing an item never turns it off.
+        Modifier.selectable(
+            selected = value,
+            interactionSource = interaction,
+            indication = null,
+            enabled = enabled,
+            role = role,
+            onClick = { onValueChange(true) },
+        )
+    } else {
+        Modifier.toggleable(
+            value = value,
+            interactionSource = interaction,
+            indication = null,
+            enabled = enabled,
+            role = role,
+            onValueChange = onValueChange,
+        )
+    }
     val ring = Modifier.plFocusRing(state.focused, controlRadius, c.focusRing)
 
     if (label == null) {

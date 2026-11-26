@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -67,9 +68,10 @@ fun PlButton(
     enabled: Boolean = true,
     leadingIcon: PlIconData? = null,
     trailingIcon: PlIconData? = null,
+    loading: Boolean = false,
 ) {
     val md = size == PlButtonSize.Md
-    PlButtonFrame(onClick, modifier, variant, size, enabled, iconOnly = false) { state, foreground ->
+    PlButtonFrame(onClick, modifier, variant, size, enabled, iconOnly = false, loading = loading) { state, foreground ->
         Row(
             horizontalArrangement = Arrangement.spacedBy(PlSpacing.space2, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
@@ -97,6 +99,7 @@ fun PlIconButton(
     variant: PlButtonVariant = PlButtonVariant.Primary,
     size: PlButtonSize = PlButtonSize.Md,
     enabled: Boolean = true,
+    loading: Boolean = false,
 ) {
     PlButtonFrame(
         onClick,
@@ -105,6 +108,7 @@ fun PlIconButton(
         size,
         enabled,
         iconOnly = true,
+        loading = loading,
     ) { _, foreground ->
         PlIcon(icon, contentDescription = null, tint = foreground)
     }
@@ -118,11 +122,14 @@ private fun PlButtonFrame(
     size: PlButtonSize,
     enabled: Boolean,
     iconOnly: Boolean,
+    loading: Boolean,
     content: @Composable (PlInteraction, Color) -> Unit,
 ) {
     val c = PlaylogTheme.colors
     val interaction = remember { MutableInteractionSource() }
-    val state = interaction.collectPlInteraction(enabled)
+    // Busy, not disabled: presses are ignored but the button keeps full opacity and its colors.
+    val pressable = enabled && !loading
+    val state = interaction.collectPlInteraction(pressable)
     val colors = plButtonColors(variant, c, state.active)
     val fill by animateColorAsState(colors.fill, plFastTween(), label = "fill")
     val height: Dp = if (size == PlButtonSize.Md) PlSize.controlHeight else PlSize.controlHeightSm
@@ -137,7 +144,7 @@ private fun PlButtonFrame(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                enabled = enabled,
+                enabled = pressable,
                 role = Role.Button,
                 onClick = onClick,
             )
@@ -150,7 +157,12 @@ private fun PlButtonFrame(
             .then(if (iconOnly) Modifier else Modifier.padding(horizontal = padX)),
         contentAlignment = Alignment.Center,
     ) {
-        content(state, colors.foreground)
+        // While loading the content stays laid out (so the button keeps its size and the label is still read) but
+        // is invisible, and the spinner sits over it.
+        Box(Modifier.graphicsLayer { alpha = if (loading) 0f else 1f }, contentAlignment = Alignment.Center) {
+            content(state, colors.foreground)
+        }
+        if (loading) PlSpinner(tint = colors.foreground, contentDescription = null)
     }
 }
 

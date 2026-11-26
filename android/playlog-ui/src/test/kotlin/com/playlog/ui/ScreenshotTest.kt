@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.SnackbarHostState
@@ -15,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
@@ -29,6 +32,16 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlSpinner
+import com.playlog.ui.components.PlSelectOption
+import com.playlog.ui.components.PlSelect
+import com.playlog.ui.components.PlRadioOption
+import com.playlog.ui.components.PlRadioGroup
+import com.playlog.ui.components.PlAvatarStatus
+import com.playlog.ui.components.PlAvatarSize
+import com.playlog.ui.components.PlAvatarGroup
+import com.playlog.ui.components.PlAvatarData
+import com.playlog.ui.components.PlAvatar
 import com.playlog.ui.components.showPlSnackbar
 import com.playlog.ui.components.PlTopAppBar
 import com.playlog.ui.components.PlSnackbarStatus
@@ -77,6 +90,19 @@ class ScreenshotTest {
     @Test fun batch2Light() = capture(dark = false, name = "batch2_light") { Batch2() }
 
     @Test fun batch2Dark() = capture(dark = true, name = "batch2_dark") { Batch2() }
+
+    @Test fun batch4Light() = captureFrozen(dark = false, name = "batch4_light") { Batch4() }
+
+    @Test fun batch4Dark() = captureFrozen(dark = true, name = "batch4_dark") { Batch4() }
+
+    /** The spinner turns forever, so the clock is stopped a quarter turn in. */
+    private fun captureFrozen(dark: Boolean, name: String, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { PlaylogTheme(darkTheme = dark) { content() } }
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeBy(250)
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
+    }
 
     @Test fun shellLight() = captureScreen(dark = false, name = "batch3_shell_light") { Shell() }
 
@@ -251,5 +277,54 @@ private fun SheetDemo() {
         PlCheckbox(checked = true, onCheckedChange = {}, label = "Transit")
         PlCheckbox(checked = false, onCheckedChange = {}, label = "Place-based")
         PlSwitch(checked = true, onCheckedChange = {}, label = "Online screens only")
+    }
+}
+
+@Composable
+private fun Batch4() {
+    val c = PlaylogTheme.colors
+    var repeat by remember { mutableStateOf<String?>("weekly") }
+    Column(
+        Modifier.background(c.bg).padding(PlSpacing.space4).width(379.dp),
+        verticalArrangement = Arrangement.spacedBy(PlSpacing.space3),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space4), verticalAlignment = Alignment.CenterVertically) {
+            PlSpinner()
+            PlSpinner(size = 32.dp, tint = c.primary)
+            PlButton("Saving…", onClick = {}, loading = true)
+            PlButton("Delete", onClick = {}, loading = true, variant = PlButtonVariant.Destructive, size = PlButtonSize.Sm)
+            PlIconButton(PlIcons.Save, "Save", onClick = {}, loading = true, variant = PlButtonVariant.Outline)
+        }
+        PlRadioGroup(
+            options = listOf(
+                PlRadioOption("daily", "Daily"),
+                PlRadioOption("weekly", "Weekly", description = "Every Monday at 08:00"),
+                PlRadioOption("never", "Never", enabled = false),
+            ),
+            value = repeat,
+            onValueChange = { repeat = it },
+            label = "Repeat report",
+        )
+        PlRadioGroup(
+            options = listOf(PlRadioOption("a", "Starter"), PlRadioOption("b", "Team")),
+            value = null,
+            onValueChange = {},
+            label = "Plan",
+            errorText = "Choose a plan.",
+        )
+        val cities = listOf(PlSelectOption("jkt", "Jakarta", "42 screens", PlIcons.Location), PlSelectOption("bdg", "Bandung"))
+        PlSelect(cities, "jkt", {}, label = "City", placeholder = "Choose a city", hint = "Screens shown on the dashboard.")
+        PlSelect(cities, null, {}, label = "Product line", placeholder = "Choose a line", errorText = "Pick a product line.")
+        PlSelect(cities, null, null, label = "Disabled", placeholder = "Not available")
+        Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3), verticalAlignment = Alignment.CenterVertically) {
+            PlAvatar(name = "Dewi Lestari", size = PlAvatarSize.Sm)
+            PlAvatar(name = "Dewi Lestari")
+            PlAvatar(name = "Dewi Lestari", size = PlAvatarSize.Lg)
+            PlAvatar(name = "Budi Santoso", size = PlAvatarSize.Lg, status = PlAvatarStatus.Online, statusLabel = "Online")
+            PlAvatar(name = "Citra Ayu", size = PlAvatarSize.Lg, status = PlAvatarStatus.Busy, statusLabel = "Busy")
+            PlAvatar(name = "Eko Putra", size = PlAvatarSize.Lg, status = PlAvatarStatus.Away, statusLabel = "Away")
+        }
+        PlAvatarGroup(max = 4, avatars = listOf("Dewi Lestari", "Budi Santoso", "Citra Ayu", "Eko Putra", "Fajar Nugroho", "Gita Permata").map { PlAvatarData(name = it) })
+        PlListItem("Dewi Lestari", description = "Campaign manager", leading = { PlAvatar(name = "Dewi Lestari", status = PlAvatarStatus.Online, statusLabel = "Online") }, showChevron = true, onClick = {})
     }
 }

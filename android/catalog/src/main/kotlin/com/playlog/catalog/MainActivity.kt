@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.runtime.rememberCoroutineScope
@@ -31,6 +32,16 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlSpinner
+import com.playlog.ui.components.PlSelectOption
+import com.playlog.ui.components.PlSelect
+import com.playlog.ui.components.PlRadioOption
+import com.playlog.ui.components.PlRadioGroup
+import com.playlog.ui.components.PlAvatarStatus
+import com.playlog.ui.components.PlAvatarSize
+import com.playlog.ui.components.PlAvatarGroup
+import com.playlog.ui.components.PlAvatarData
+import com.playlog.ui.components.PlAvatar
 import com.playlog.ui.components.showPlSnackbar
 import com.playlog.ui.components.PlSnackbarStatus
 import com.playlog.ui.components.PlSnackbarHost
@@ -75,6 +86,9 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var notify by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
     var showDialog by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var repeat by remember { mutableStateOf<String?>("weekly") }
+    var city by remember { mutableStateOf<String?>(null) }
     var showAlert by remember { mutableStateOf(false) }
     var showSheet by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -205,6 +219,52 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
                 PlCheckbox(checked = agreed, onCheckedChange = { agreed = it }, label = "Roadside")
                 PlSwitch(checked = notify, onCheckedChange = { notify = it }, label = "Online screens only")
             }
+        }
+
+        Text("SPINNER AND LOADING", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space4), verticalAlignment = Alignment.CenterVertically) {
+            PlSpinner()
+            PlButton(if (saving) "Saving…" else "Save report", onClick = {
+                scope.launch {
+                    saving = true
+                    val job = launch { snackbar.showPlSnackbar("Saving report…", status = PlSnackbarStatus.Loading) }
+                    kotlinx.coroutines.delay(2000)
+                    snackbar.currentSnackbarData?.dismiss()
+                    job.join()
+                    saving = false
+                    snackbar.showPlSnackbar("Report saved", status = PlSnackbarStatus.Success)
+                }
+            }, loading = saving, leadingIcon = PlIcons.Save)
+        }
+
+        Text("RADIO GROUP", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlRadioGroup(
+            options = listOf(PlRadioOption("daily", "Daily"), PlRadioOption("weekly", "Weekly", "Every Monday at 08:00"), PlRadioOption("never", "Never", enabled = false)),
+            value = repeat,
+            onValueChange = { repeat = it },
+            label = "Repeat report",
+        )
+
+        Text("SELECT", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlSelect(
+            options = listOf(
+                PlSelectOption("jkt", "Jakarta", "42 screens", PlIcons.Location),
+                PlSelectOption("bdg", "Bandung", "18 screens", PlIcons.Location),
+                PlSelectOption("sub", "Surabaya", "27 screens", PlIcons.Location),
+            ),
+            value = city,
+            onValueChange = { city = it },
+            label = "City",
+            placeholder = "Choose a city",
+            hint = "Screens shown on the dashboard.",
+        )
+
+        Text("AVATAR", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3), verticalAlignment = Alignment.CenterVertically) {
+            PlAvatar(name = "Dewi Lestari", size = PlAvatarSize.Sm)
+            PlAvatar(name = "Dewi Lestari")
+            PlAvatar(name = "Budi Santoso", size = PlAvatarSize.Lg, status = PlAvatarStatus.Online, statusLabel = "Online")
+            PlAvatarGroup(max = 3, avatars = listOf("Dewi Lestari", "Budi Santoso", "Citra Ayu", "Eko Putra", "Fajar Nugroho").map { PlAvatarData(name = it) })
         }
 
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)
