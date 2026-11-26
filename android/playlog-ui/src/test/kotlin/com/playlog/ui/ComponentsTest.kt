@@ -14,6 +14,12 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.centerX
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -46,8 +52,13 @@ class ComponentsTest {
     }
 
     @Test fun smallButtonKeepsA48TouchTarget() {
-        compose.setContent { PlaylogTheme { PlButton("Go", onClick = {}, size = PlButtonSize.Sm) } }
+        var clicks = 0
+        compose.setContent { PlaylogTheme { PlButton("Go", onClick = { clicks++ }, size = PlButtonSize.Sm) } }
+        // The semantics node is the whole 48 dp target, although the painted button is 40 dp.
         compose.onNodeWithText("Go").assertHeightIsAtLeast(48.dp)
+        // A press in the 4 dp above the painted button still counts.
+        compose.onNodeWithText("Go").performTouchInput { click(Offset(centerX, 2f)) }
+        assertEquals(1, clicks)
     }
 
     @Test fun disabledButtonIsAnnouncedAndIgnoresClicks() {
@@ -76,9 +87,12 @@ class ComponentsTest {
                 )
             }
         }
-        compose.onNodeWithText("Email").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
-        compose.onNodeWithText("Email").performTextInput("a@b.co")
-        compose.onNodeWithText("Email").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+        // One node: the editable field, named by the label, carrying the error.
+        val field = compose.onNode(hasSetTextAction())
+        field.assert(hasContentDescription("Email"))
+        field.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
+        field.performTextInput("a@b.co")
+        field.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
     }
 
     @Test fun checkboxAndSwitchToggleFromTheirLabels() {

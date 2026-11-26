@@ -131,14 +131,9 @@ private fun PlButtonFrame(
 
     Box(
         modifier = modifier
-            // Sm buttons are 40 dp visually; the touch target stays 48 dp.
-            .then(if (size == PlButtonSize.Sm) Modifier.minimumInteractiveComponentSize() else Modifier)
             .alpha(if (enabled) 1f else PlOpacity.disabled)
-            .plFocusRing(state.focused, PlRadius.md, c.focusRing)
-            .then(if (iconOnly) Modifier.size(height) else Modifier.defaultMinSize(minHeight = height))
-            .background(fill, shape)
-            // 1 dp edge on every variant (transparent when not visible), as on the web.
-            .border(PlStroke.borderWidth, colors.border, shape)
+            // The clickable comes first (outermost) so the whole 48 dp target presses the button, is one
+            // semantics node, and shows the pressed fill; the visual 40 dp box is laid out inside it.
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -146,6 +141,12 @@ private fun PlButtonFrame(
                 role = Role.Button,
                 onClick = onClick,
             )
+            .then(if (size == PlButtonSize.Sm) Modifier.minimumInteractiveComponentSize() else Modifier)
+            .plFocusRing(state.focused, PlRadius.md, c.focusRing)
+            .then(if (iconOnly) Modifier.size(height) else Modifier.defaultMinSize(minHeight = height))
+            .background(fill, shape)
+            // 1 dp edge on every variant (transparent when not visible), as on the web.
+            .border(PlStroke.borderWidth, colors.border, shape)
             .then(if (iconOnly) Modifier else Modifier.padding(horizontal = padX)),
         contentAlignment = Alignment.Center,
     ) {

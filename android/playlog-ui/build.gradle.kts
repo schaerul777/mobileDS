@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.playlog.ui"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         // Variable-font weights need API 26; below that the fonts render at their default weight.

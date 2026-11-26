@@ -61,9 +61,11 @@ internal fun PlChoiceRow(
         Row(
             modifier = modifier
                 .alpha(if (enabled) 1f else PlOpacity.disabled)
-                .minimumInteractiveComponentSize()
+                .then(toggle)
+                // Inside the toggleable, so the name merges into its node.
                 .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier)
-                .then(toggle),
+                // The toggleable covers the whole 48 dp target; the control is centred in it.
+                .minimumInteractiveComponentSize(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(ring) { control(state) }
@@ -74,8 +76,8 @@ internal fun PlChoiceRow(
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else PlOpacity.disabled)
-            .defaultMinSize(minHeight = PlSize.minTouchTarget)
-            .then(toggle),
+            .then(toggle)
+            .defaultMinSize(minHeight = PlSize.minTouchTarget),
         // One line: centre the control. Two lines: align it with the label's first line.
         verticalAlignment = if (description == null) Alignment.CenterVertically else Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(PlSpacing.choiceGap),

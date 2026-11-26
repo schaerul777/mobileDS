@@ -48,3 +48,28 @@ jobs:
       - name: Build playground (web)
         working-directory: flutter/apps/widgetbook
         run: flutter build web
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Token drift check
+        run: npm run tokens:check
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Compose library: JVM tests (Robolectric) and the catalog app. Roborazzi screenshots are
+      # recorded locally with `./gradlew :playlog-ui:recordRoborazziDebug`.
+      - name: Test library and build catalog
+        working-directory: android
+        run: ./gradlew :playlog-ui:testDebugUnitTest :catalog:assembleDebug

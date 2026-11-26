@@ -24,8 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.VisualTransformation
 import com.playlog.ui.foundation.plFastTween
 import com.playlog.ui.foundation.plFocusRing
@@ -46,6 +49,10 @@ enum class PlTextFieldSize { Sm, Md }
  * card. The focus ring shows on any focus, as browsers do for inputs (docs/MOBILE-SPECS.md).
  * Label, value and hint or error are one node for screen readers.
  */
+// BasicTextField(value, onValueChange) and VisualTransformation are deprecated in favour of the state-based
+// BasicTextField(TextFieldState). The value-based API is what apps already use with PlTextField, so we keep it
+// for now; migrating means changing PlTextField's public API (docs/MOBILE-SPECS.md, "Open questions").
+@Suppress("DEPRECATION")
 @Composable
 fun PlTextField(
     value: String,
@@ -81,12 +88,11 @@ fun PlTextField(
     val below = errorText ?: hint
 
     Column(
-        modifier = modifier
-            .alpha(if (enabled) 1f else PlOpacity.disabled)
-            .semantics(mergeDescendants = true) { if (errorText != null) error(errorText) },
+        modifier = modifier.alpha(if (enabled) 1f else PlOpacity.disabled),
         verticalArrangement = Arrangement.spacedBy(PlSpacing.fieldGap),
     ) {
-        if (label != null) Text(label, style = PlTypeStyles.label, color = c.ink)
+        // The label is read as the field's name (below), not as a separate item.
+        if (label != null) Text(label, style = PlTypeStyles.label, color = c.ink, modifier = Modifier.clearAndSetSemantics {})
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -101,7 +107,14 @@ fun PlTextField(
             keyboardActions = keyboardActions,
             visualTransformation = visualTransformation,
             interactionSource = interaction,
-            modifier = Modifier.fillMaxWidth(),
+            // Label, error and hint belong to the field's own semantics node, which keeps its edit role,
+            // its text and its focus action (merging the whole column would lose them).
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics {
+                    if (label != null) contentDescription = label
+                    if (errorText != null) error(errorText) else if (hint != null) stateDescription = hint
+                },
             decorationBox = { inner ->
                 Box(
                     modifier = Modifier
@@ -122,7 +135,12 @@ fun PlTextField(
             },
         )
         if (below != null) {
-            Text(below, style = PlTypeStyles.caption, color = if (hasError) c.dangerText else c.inkMuted)
+            Text(
+                below,
+                style = PlTypeStyles.caption,
+                color = if (hasError) c.dangerText else c.inkMuted,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
         }
     }
 }
