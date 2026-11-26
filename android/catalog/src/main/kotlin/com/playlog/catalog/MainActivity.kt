@@ -27,11 +27,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.playlog.ui.components.PlAlert
 import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlTrend
+import com.playlog.ui.components.PlStatCard
+import com.playlog.ui.components.PlSkeletonGroup
+import com.playlog.ui.components.PlSkeletonCircle
+import com.playlog.ui.components.PlSkeleton
+import com.playlog.ui.components.PlProgress
+import com.playlog.ui.components.PlEmpty
 import com.playlog.ui.components.PlSpinner
 import com.playlog.ui.components.PlSelectOption
 import com.playlog.ui.components.PlSelect
@@ -265,6 +273,35 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
             PlAvatar(name = "Dewi Lestari")
             PlAvatar(name = "Budi Santoso", size = PlAvatarSize.Lg, status = PlAvatarStatus.Online, statusLabel = "Online")
             PlAvatarGroup(max = 3, avatars = listOf("Dewi Lestari", "Budi Santoso", "Citra Ayu", "Eko Putra", "Fajar Nugroho").map { PlAvatarData(name = it) })
+        }
+
+        Text("STAT CARD", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlStatCard("Impressions", "1.24M", icon = PlIcons.Eye, delta = "+8.2%", deltaContentDescription = "up 8.2 percent", trend = PlTrend.Good, footer = "vs last week")
+        PlStatCard("Impressions", "", icon = PlIcons.Eye, loading = true)
+
+        Text("PROGRESS", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlProgress(0.42f, label = "Upload report")
+        PlProgress(0.25f, label = "Screens synced", valueLabel = "3 of 12")
+
+        Text("SKELETON", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlSkeletonGroup {
+            Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3), verticalAlignment = Alignment.CenterVertically) {
+                PlSkeletonCircle(40.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(PlSpacing.space2)) {
+                    PlSkeleton(width = 160.dp, height = 14.dp)
+                    PlSkeleton(width = 100.dp, height = 12.dp)
+                }
+            }
+        }
+
+        Text("EMPTY", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlCard {
+            PlEmpty(
+                icon = PlIcons.Folder,
+                title = "No campaigns yet",
+                description = "Create your first campaign to start tracking reach.",
+                actions = { PlButton("New campaign", onClick = {}) },
+            )
         }
 
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)

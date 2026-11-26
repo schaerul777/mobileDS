@@ -32,6 +32,13 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlTrend
+import com.playlog.ui.components.PlStatCard
+import com.playlog.ui.components.PlSkeletonGroup
+import com.playlog.ui.components.PlSkeletonCircle
+import com.playlog.ui.components.PlSkeleton
+import com.playlog.ui.components.PlProgress
+import com.playlog.ui.components.PlEmpty
 import com.playlog.ui.components.PlSpinner
 import com.playlog.ui.components.PlSelectOption
 import com.playlog.ui.components.PlSelect
@@ -103,6 +110,10 @@ class ScreenshotTest {
         compose.mainClock.advanceTimeBy(250)
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
+
+    @Test fun batch5Light() = captureFrozen(dark = false, name = "batch5_light") { Batch5() }
+
+    @Test fun batch5Dark() = captureFrozen(dark = true, name = "batch5_dark") { Batch5() }
 
     @Test fun shellLight() = captureScreen(dark = false, name = "batch3_shell_light") { Shell() }
 
@@ -326,5 +337,41 @@ private fun Batch4() {
         }
         PlAvatarGroup(max = 4, avatars = listOf("Dewi Lestari", "Budi Santoso", "Citra Ayu", "Eko Putra", "Fajar Nugroho", "Gita Permata").map { PlAvatarData(name = it) })
         PlListItem("Dewi Lestari", description = "Campaign manager", leading = { PlAvatar(name = "Dewi Lestari", status = PlAvatarStatus.Online, statusLabel = "Online") }, showChevron = true, onClick = {})
+    }
+}
+
+@Composable
+private fun Batch5() {
+    val c = PlaylogTheme.colors
+    Column(
+        Modifier.background(c.bg).padding(PlSpacing.space4).width(379.dp),
+        verticalArrangement = Arrangement.spacedBy(PlSpacing.space3),
+    ) {
+        PlStatCard("Impressions", "1.24M", icon = PlIcons.Eye, delta = "+8.2%", deltaContentDescription = "up 8.2 percent", trend = PlTrend.Good, footer = "vs last week")
+        Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3)) {
+            PlStatCard("Offline", "7", modifier = Modifier.weight(1f), delta = "+3", trend = PlTrend.Bad, footer = "of 142")
+            PlStatCard("Reach", "12,345,678", modifier = Modifier.weight(1f), footer = "Q1 to Q3")
+        }
+        PlStatCard("Impressions", "", icon = PlIcons.Eye, loading = true)
+        PlProgress(0.42f, label = "Upload report")
+        PlProgress(0.25f, label = "Screens synced", valueLabel = "3 of 12")
+        PlProgress(1f, label = "Complete")
+        PlSkeletonGroup {
+            Row(horizontalArrangement = Arrangement.spacedBy(PlSpacing.space3), verticalAlignment = Alignment.CenterVertically) {
+                PlSkeletonCircle(40.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(PlSpacing.space2)) {
+                    PlSkeleton(width = 160.dp, height = 14.dp)
+                    PlSkeleton(width = 100.dp, height = 12.dp)
+                }
+            }
+        }
+        PlCard(title = "Recent reports") {
+            PlEmpty(
+                icon = PlIcons.Search,
+                title = "No results",
+                description = "Try different keywords or remove a filter.",
+                actions = { PlButton("Clear filters", onClick = {}, variant = PlButtonVariant.Outline) },
+            )
+        }
     }
 }
