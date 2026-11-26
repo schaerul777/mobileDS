@@ -104,18 +104,24 @@ class _OverlayButtons extends StatelessWidget {
                 label: status.name,
                 variant: PlButtonVariant.secondary,
                 size: PlButtonSize.sm,
-                onPressed: () => showPlSnackbar(
-                  context,
-                  title: switch (status) {
-                    PlSnackbarStatus.none => 'Link copied',
-                    PlSnackbarStatus.success => 'Report saved',
-                    PlSnackbarStatus.info => 'New data available',
-                    PlSnackbarStatus.warning => 'Screen offline',
-                    PlSnackbarStatus.error => 'Upload failed',
-                  },
-                  description: status == PlSnackbarStatus.none ? null : 'Jakarta Roadside · 2 min ago',
-                  status: status,
-                ),
+                onPressed: () {
+                  final snackbar = showPlSnackbar(
+                    context,
+                    title: switch (status) {
+                      PlSnackbarStatus.none => 'Link copied',
+                      PlSnackbarStatus.success => 'Report saved',
+                      PlSnackbarStatus.info => 'New data available',
+                      PlSnackbarStatus.warning => 'Screen offline',
+                      PlSnackbarStatus.error => 'Upload failed',
+                      PlSnackbarStatus.loading => 'Saving report…',
+                    },
+                    description: status == PlSnackbarStatus.none ? null : 'Jakarta Roadside · 2 min ago',
+                    status: status,
+                  );
+                  // A loading snackbar stays until closed; the demo closes it after 3 s.
+                  if (status == PlSnackbarStatus.loading)
+                    Future<void>.delayed(const Duration(seconds: 3), snackbar.close);
+                },
               ),
             PlButton(
               label: 'with action',

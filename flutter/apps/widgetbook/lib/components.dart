@@ -5,6 +5,9 @@ import 'package:widgetbook/widgetbook.dart' as wb;
 import 'batch2.dart';
 import 'batch3.dart';
 import 'batch3b.dart';
+import 'batch4.dart';
+import 'batch5.dart';
+import 'batch6.dart';
 
 /// All components: batch 1 (Button, TextField, Checkbox, Switch) and batch 2 (`batch2.dart`).
 final List<wb.WidgetbookNode> components = [
@@ -46,6 +49,9 @@ final List<wb.WidgetbookNode> components = [
       ...batch2Components,
       ...batch3Components,
       ...batch3bComponents,
+      ...batch4Components,
+      ...batch5Components,
+      ...batch6Components,
     ],
   ),
 ];

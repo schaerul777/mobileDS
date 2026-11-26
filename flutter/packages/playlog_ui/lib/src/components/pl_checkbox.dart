@@ -20,6 +20,7 @@ class PlCheckbox extends StatelessWidget {
     this.description,
     this.semanticLabel,
     this.invalid = false,
+    this.indeterminate = false,
     this.focusNode,
     this.autofocus = false,
   }) : assert(label != null || semanticLabel != null, 'A checkbox needs a label or a semanticLabel.');
@@ -34,17 +35,24 @@ class PlCheckbox extends StatelessWidget {
 
   /// Error state: the edge becomes danger-text, also when checked.
   final bool invalid;
+
+  /// The mixed state, for a "select all" whose children are only partly selected: filled like a checked
+  /// box with a dash instead of the check. Tapping it reports `true` (select everything). Takes
+  /// precedence over [value] for how the box looks and how screen readers announce it ("partially checked").
+  final bool indeterminate;
   final FocusNode? focusNode;
   final bool autofocus;
 
   static const double boxSize = 18;
   static const double checkSize = 14;
+  static const double dashWidth = 10;
+  static const double dashHeight = 2;
 
   @override
   Widget build(BuildContext context) {
     final c = PlColors.of(context);
     return PlChoiceRow(
-      onPressed: onChanged == null ? null : () => onChanged!(!value),
+      onPressed: onChanged == null ? null : () => onChanged!(indeterminate ? true : !value),
       label: label,
       description: description,
       semanticLabel: semanticLabel,
@@ -54,10 +62,11 @@ class PlCheckbox extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       checked: value,
+      mixed: indeterminate,
       control: (context, state) {
         final Color fill;
         final Color edge;
-        if (value) {
+        if (value || indeterminate) {
           fill = state.active ? c.primaryHover : c.primary;
           edge = invalid ? c.dangerText : fill;
         } else {
@@ -75,7 +84,14 @@ class PlCheckbox extends StatelessWidget {
             borderRadius: BorderRadius.circular(PlRadius.sm),
             border: Border.all(color: edge, width: PlStroke.checkboxBorderWidth),
           ),
-          child: value ? PlIcon(PlIcons.check, size: checkSize, color: c.onPrimary) : null,
+          child: indeterminate
+              // A 10 x 2 dp rounded dash (no glyph for it in the icon set).
+              ? Container(
+                  width: dashWidth,
+                  height: dashHeight,
+                  decoration: BoxDecoration(color: c.onPrimary, borderRadius: BorderRadius.circular(1)),
+                )
+              : (value ? PlIcon(PlIcons.check, size: checkSize, color: c.onPrimary) : null),
         );
       },
     );

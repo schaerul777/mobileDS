@@ -27,6 +27,7 @@ class PlListItem extends StatelessWidget {
     this.description,
     this.icon,
     this.media,
+    this.leading,
     this.trailing = const [],
     this.showChevron = false,
     this.onTap,
@@ -44,6 +45,10 @@ class PlListItem extends StatelessWidget {
 
   /// Leading media, for example an image or avatar; sized 40 dp square (32 for sm) with radius 4.
   final Widget? media;
+
+  /// Any leading widget, shown as it is (not clipped or resized): use it for a [PlAvatar]. Wins over
+  /// [media] and [icon].
+  final Widget? leading;
 
   /// Trailing widgets (badges, switches, buttons), 8 dp apart.
   final List<Widget> trailing;
@@ -94,7 +99,10 @@ class PlListItem extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (media != null) ...[
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: PlSpacing.space3),
+              ] else if (media != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(PlRadius.md),
                   child: SizedBox.square(dimension: mediaSize, child: media),

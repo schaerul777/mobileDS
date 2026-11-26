@@ -5,10 +5,12 @@ import '../icons/pl_icon.dart';
 import '../icons/pl_icons.g.dart';
 import '../tokens/pl_tokens.g.dart';
 import 'pl_button.dart';
+import 'pl_spinner.dart';
 
 /// Snackbar status, shown as an icon in the matching *-text color plus the words of the title
-/// (playlogDS COMPONENT-SPECS "Toast"). [error] uses the danger colors.
-enum PlSnackbarStatus { none, success, info, warning, error }
+/// (playlogDS COMPONENT-SPECS "Toast"). [error] uses the danger colors. [loading] shows a spinner and
+/// stays until closed (see [showPlSnackbar]).
+enum PlSnackbarStatus { none, success, info, warning, error, loading }
 
 /// How long a snackbar stays, as the web toast.
 const Duration plSnackbarDuration = Duration(seconds: 6);
@@ -43,7 +45,7 @@ class PlSnackbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = PlColors.of(context);
     final (icon, ink) = switch (status) {
-      PlSnackbarStatus.none => (null, c.ink),
+      PlSnackbarStatus.none || PlSnackbarStatus.loading => (null, c.ink),
       PlSnackbarStatus.success => (PlIcons.check, c.successText),
       PlSnackbarStatus.info => (PlIcons.info, c.infoText),
       PlSnackbarStatus.warning => (PlIcons.warning, c.warningText),
@@ -57,6 +59,10 @@ class PlSnackbar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (icon != null) ...[PlIcon(icon, color: ink), const SizedBox(width: PlSpacing.space3)],
+          if (status == PlSnackbarStatus.loading) ...[
+            PlSpinner(color: c.ink, semanticLabel: null),
+            const SizedBox(width: PlSpacing.space3),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +84,9 @@ class PlSnackbar extends StatelessWidget {
   }
 }
 
-/// Shows a Playlog snackbar at the bottom of the screen for [duration] (6 s). On phones it spans
+/// Shows a Playlog snackbar at the bottom of the screen for [duration] (6 s). A [PlSnackbarStatus.loading]
+/// snackbar stays until you close it: keep the returned controller, call `close()` when the work is
+/// done and show the result (success or error) in a new snackbar. On phones it spans
 /// the width with 16 dp gutters; from 600 dp wide it keeps the 360 dp toast width. Uses the app's
 /// [ScaffoldMessenger]: snackbars queue, can be swiped away, and are announced to screen readers.
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showPlSnackbar(
@@ -109,6 +117,7 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showPlSnackbar(
         onClose: showCloseButton ? () => messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.dismiss) : null,
       ),
       duration: duration,
+      persist: status == PlSnackbarStatus.loading,
       behavior: SnackBarBehavior.floating,
       backgroundColor: const Color(0x00000000),
       elevation: 0,

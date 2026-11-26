@@ -34,6 +34,7 @@ class PlTextField extends StatefulWidget {
     this.readOnly = false,
     this.autofocus = false,
     this.maxLines = 1,
+    this.multiline = false,
     this.size = PlTextFieldSize.md,
   });
 
@@ -64,6 +65,10 @@ class PlTextField extends StatefulWidget {
   final bool readOnly;
   final bool autofocus;
   final int? maxLines;
+
+  /// A textarea (playlogDS "Textarea"): at least 80 dp high, grows with its content, text starts at the
+  /// top, and the keyboard offers a new-line key. Overrides [maxLines].
+  final bool multiline;
   final PlTextFieldSize size;
 
   @override
@@ -104,7 +109,9 @@ class _PlTextFieldState extends State<PlTextField> {
     final c = PlColors.of(context);
     final hasError = widget.errorText != null;
     final focused = _focusNode.hasFocus && widget.enabled;
-    final height = widget.size == PlTextFieldSize.md ? PlSize.controlHeight : PlSize.controlHeightSm;
+    final height = widget.multiline
+        ? 80.0
+        : (widget.size == PlTextFieldSize.md ? PlSize.controlHeight : PlSize.controlHeightSm);
     final edge = hasError ? c.dangerText : (_hovered && widget.enabled ? c.ink : c.borderStrong);
     final below = widget.errorText ?? widget.hint;
 
@@ -128,9 +135,9 @@ class _PlTextFieldState extends State<PlTextField> {
           ),
           // material_ui's TextField needs a Material ancestor; a transparent one adds nothing visible.
           // Centre the text vertically inside the minimum height without growing to fill the parent.
-          child: Center(
+          child: Align(
+            alignment: widget.multiline ? Alignment.topLeft : Alignment.centerLeft,
             heightFactor: 1,
-            widthFactor: null,
             child: Material(
               type: MaterialType.transparency,
               child: TextField(
@@ -138,8 +145,10 @@ class _PlTextFieldState extends State<PlTextField> {
                 focusNode: _focusNode,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
-                keyboardType: widget.keyboardType,
-                textInputAction: widget.textInputAction,
+                keyboardType: widget.multiline ? TextInputType.multiline : widget.keyboardType,
+                textInputAction: widget.multiline
+                    ? (widget.textInputAction ?? TextInputAction.newline)
+                    : widget.textInputAction,
                 textCapitalization: widget.textCapitalization,
                 autofillHints: widget.autofillHints,
                 inputFormatters: widget.inputFormatters,
@@ -148,7 +157,7 @@ class _PlTextFieldState extends State<PlTextField> {
                 enabled: widget.enabled,
                 readOnly: widget.readOnly,
                 autofocus: widget.autofocus,
-                maxLines: widget.obscureText ? 1 : widget.maxLines,
+                maxLines: widget.multiline ? null : (widget.obscureText ? 1 : widget.maxLines),
                 style: PlTypeStyles.bodySm.copyWith(color: c.ink),
                 cursorColor: c.primary,
                 cursorWidth: PlStroke.focusRingWidth,

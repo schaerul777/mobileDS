@@ -16,6 +16,8 @@ class PlChoiceRow extends StatelessWidget {
     required this.controlRadius,
     this.checked,
     this.toggled,
+    this.inMutuallyExclusiveGroup,
+    this.mixed,
     this.label,
     this.description,
     this.semanticLabel,
@@ -37,6 +39,12 @@ class PlChoiceRow extends StatelessWidget {
 
   /// Switch state for screen readers.
   final bool? toggled;
+
+  /// Radio item: only one item of the group is checked.
+  final bool? inMutuallyExclusiveGroup;
+
+  /// Checkbox in the mixed (indeterminate) state; [checked] is then ignored.
+  final bool? mixed;
 
   final String? label;
   final String? description;
@@ -102,7 +110,9 @@ class PlChoiceRow extends StatelessWidget {
       enabled: enabled,
       onTap: onPressed,
       label: label == null ? semanticLabel : null,
-      checked: checked,
+      checked: mixed == true ? null : checked,
+      mixed: mixed,
+      inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
       toggled: toggled,
       child: row,
     );

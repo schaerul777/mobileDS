@@ -6,6 +6,7 @@ import '../foundation/pl_tap_target.dart';
 import '../icons/pl_icon.dart';
 import '../icons/pl_icon_data.dart';
 import '../tokens/pl_tokens.g.dart';
+import 'pl_spinner.dart';
 
 /// Button variants. Same set as the web `Button` (playlogDS COMPONENT-SPECS), except that the web
 /// `default` is [primary] here because `default` is a reserved word in Dart.
@@ -51,6 +52,7 @@ class PlButton extends StatelessWidget {
     this.leadingIcon,
     this.trailingIcon,
     this.expand = false,
+    this.loading = false,
     this.focusNode,
     this.autofocus = false,
   }) : icon = null,
@@ -64,6 +66,7 @@ class PlButton extends StatelessWidget {
     required this.onPressed,
     this.variant = PlButtonVariant.primary,
     this.size = PlButtonSize.md,
+    this.loading = false,
     this.focusNode,
     this.autofocus = false,
   }) : label = null,
@@ -84,10 +87,18 @@ class PlButton extends StatelessWidget {
 
   /// Fill the available width (full-width buttons at the bottom of a screen).
   final bool expand;
+
+  /// Replaces the content with a spinner and ignores presses while work is under way. The button
+  /// keeps its size and colors (it is busy, not disabled) and screen readers still hear its label,
+  /// as unavailable.
+  final bool loading;
   final FocusNode? focusNode;
   final bool autofocus;
 
   bool get _iconOnly => icon != null;
+
+  /// Pressable: has a handler and is not busy.
+  bool get _pressable => onPressed != null && !loading;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +108,7 @@ class PlButton extends StatelessWidget {
     final textStyle = size == PlButtonSize.md ? PlTypeStyles.bodySemibold : PlTypeStyles.label;
 
     Widget button = PlPressable(
-      onPressed: onPressed,
+      onPressed: _pressable ? onPressed : null,
       focusNode: focusNode,
       autofocus: autofocus,
       builder: (context, state) {
@@ -122,7 +133,11 @@ class PlButton extends StatelessWidget {
               border: Border.all(color: colors.border, width: PlStroke.borderWidth),
             ),
             // Shrink-wrap: a Container with `alignment` would grow to fill its parent.
-            child: Center(widthFactor: 1, heightFactor: 1, child: content),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: loading ? _busy(content, colors.foreground) : content,
+            ),
           ),
         );
       },
@@ -131,8 +146,8 @@ class PlButton extends StatelessWidget {
     button = Semantics(
       container: true,
       button: true,
-      enabled: onPressed != null,
-      onTap: onPressed,
+      enabled: _pressable,
+      onTap: _pressable ? onPressed : null,
       label: semanticLabel,
       excludeSemantics: _iconOnly,
       child: button,
@@ -143,6 +158,16 @@ class PlButton extends StatelessWidget {
     if (expand) button = SizedBox(width: double.infinity, child: button);
     return button;
   }
+
+  /// The spinner centred over the hidden content, so the button does not change size while loading.
+  /// The hidden content stays in the semantics tree, so the label is still read.
+  Widget _busy(Widget content, Color color) => Stack(
+    alignment: Alignment.center,
+    children: [
+      Opacity(opacity: 0, alwaysIncludeSemantics: true, child: content),
+      PlSpinner(color: color, semanticLabel: null),
+    ],
+  );
 
   Widget _label(TextStyle style, Color color, {required bool underline}) {
     final text = Text(

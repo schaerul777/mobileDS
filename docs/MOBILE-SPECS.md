@@ -52,6 +52,34 @@ Built on Material's routes (focus trap, back button, swipe, queueing, screen-rea
 
 The web Item, unchanged: variants `plain` (web `default`) / `outline` / `muted`, padding 12 16 (`sm` 8 12), gap 12, radius 4, 20 dp muted icon or 40 dp media (32 for `sm`), title 14/20 semibold, description 12/16 muted at most two lines, trailing widgets 8 apart. `PlListGroup`: 8 apart or 1 dp border separators. Tappable rows: pressed `surface-hover`, selected `surface-selected` + `ink-heading`, at least 48 high. Optional `chevron-right` for rows that open a screen.
 
+## Batch 4: Spinner, Radio group, Select, Avatar
+
+- **Spinner** (`PlSpinner`): as web. The `loader` arc, 20 dp, turns once a second, announced as a status "Loading". It keeps turning under "remove animations" because it is the only loading signal (agreed on the web).
+- **Button loading** (`loading: true`): the spinner replaces the content, centred over the hidden label so the button keeps its size. It is busy, not disabled: full opacity, presses ignored, and screen readers still hear the label as unavailable. Icon-only buttons swap the icon for the spinner. (**proposed**)
+- **Snackbar loading** (`PlSnackbarStatus.loading`): spinner in place of the status icon; it stays until you `close()` the controller `showPlSnackbar` returns, then show the result in a new snackbar. (**proposed**: the web toast does the same with its built-in spinner.)
+- **Radio group** (`PlRadioGroup`): as web (18 dp circle, 1.5 dp edge, 6 dp dot, 12 dp between options, 10 dp to the label). Options are at least 48 high. Like a native group, Tab reaches only the selected option and the arrow keys move and select (wrapping, skipping disabled). Screen readers get a radio group of mutually exclusive items.
+- **Select** (`PlSelect`): looks like the text field with the chevron 10 dp from the right edge and 36 dp of right padding. On a phone the options open in a **bottom sheet** of list items (selected option highlighted with a check) instead of the web's anchored popup. (**proposed**) Tapping an option chooses it and closes; dismissing leaves the value alone. Needs a Navigator under the Playlog theme.
+- **Avatar** (`PlAvatar`, `PlAvatarGroup`): as web. Sizes 24 / 32 / 40; initials on `surface-hover` (the web `accent`) in `ink-heading`; status dot 8 / 10 / 12 at the bottom right ringed in the page background, and it **requires** screen-reader words (`statusLabel`). Groups overlap by 8 dp with a background ring and a "+N" count. At size `sm` the overlap hides part of the previous avatar's initials, as on the web.
+- **ListItem `leading`**: any widget shown as it is (use it for an avatar); `media` stays the 40 dp rounded square for images.
+
+
+## Batch 5: StatCard, Progress, Skeleton, Empty
+
+All four follow the web spec; only the mobile behaviours below are new.
+
+- **StatCard** (`PlStatCard`): card chrome as web (padding 16 24, rows 8 apart); label 14/20 semibold muted with an optional 32 dp icon tile; value in `kpi` 36/40 extra-bold ink-heading with tabular figures; footer with a bold delta (`PlTrend.good` green text, `bad` red, `neutral` muted) and a muted note. The value **scales down** instead of overflowing on narrow cards and at large text sizes. `loading: true` swaps value and footer for skeletons of the same row height. Screen readers hear one item: label, value, delta, note; give `deltaSemanticLabel` ("up 8.2 percent") because a bare "+8.2%" does not say the direction. (the loading state and the screen-reader label are **proposed**)
+- **Progress** (`PlProgress`): as web (8 dp square track, Playlog Green fill easing at duration-fast, label left and value right, value always shown). `value` is a fraction 0 to 1; `valueLabel` replaces the percentage ("3 of 12"). Screen readers get the name and the percentage. Unknown progress uses `PlSpinner`. In dark mode the surface-sunken track sits very close to the page ground, as on the web.
+- **Skeleton** (`PlSkeleton`, `PlSkeleton.circle`, `PlSkeletonGroup`): surface-sunken, radius 4, pulse 2 s between 100% and 50% opacity (still under "remove animations"). Skeletons are decorative: wrap a loading region in `PlSkeletonGroup`, which keeps every pulse in step and announces "Loading" once (the mobile form of the web's `aria-busy`). (**proposed**)
+- **Empty** (`PlEmpty`): as web (padding 48 24, 40 dp media tile, 24 dp icon, 16 to the title, title 16/24 bold, description 14/20 muted at most 384 wide, centred actions 8 apart that wrap). Like the web `flex-1`, in a bounded area it centres itself vertically; in a scroll view or card it hugs its content.
+
+## Batch 6: Slider, Toggle group, Accordion, Separator, Checkbox indeterminate, Textarea
+
+- **Slider** (`PlSlider`, `PlRangeSlider`): as web (8 dp square track in `muted`, primary range, 20 dp radius-4 thumb with a 2 dp primary edge, thumb stays inside the track, range eases at duration-fast and follows the thumb exactly while dragging). Mobile changes: the thumb's touch target is **48 dp** (web 40); touching a thumb off-centre does not make it jump; a tap on the track moves the nearest thumb. Keyboard as web (arrows, Page Up/Down, Home/End). Each thumb is its own slider for screen readers with increase and decrease actions; range thumbs are named by `thumbLabels` ("Minimum price", "Maximum price"). The optional label and value row sit above the track. Vertical sliders are not ported. (touch target **proposed**)
+- **Toggle group** (`PlToggleGroup`): the web Toggle Group, variants `plain` (web `default`) and `outline`, joined by default (outer radius 4, 1 dp dividers) or separated with `spacing`; selected is `surface-selected` with `ink-heading`. **One size: 48 dp**, the web `lg` (it is also the touch target), with side padding 16 so three or four items fit a phone. Single mode lets you turn the chosen item off again, as on the web. Hugging groups shrink and ellipsize rather than overflow; `expand` shares the width. Left/right arrows move focus. Items are buttons that are selected or not for screen readers. (the single size is **proposed**)
+- **Accordion** (`PlAccordion`): as web (1 dp dividers between items only, trigger padding 16 0, chevron turns 180°, panel animates its height at duration-fast, one open at a time unless `multiple`). Closed content is removed from the tree, so it cannot be focused or read. Triggers announce expanded or collapsed. `PlSeparator` is the 1 dp border line.
+- **Checkbox indeterminate** (`PlCheckbox(indeterminate: true)`): filled like checked, with a 10 x 2 dp dash instead of the check (no dash glyph in the icon set); tapping reports `true`; screen readers hear it as partially checked. (**proposed**: the web checkbox spec has no indeterminate state.)
+- **Textarea** (`PlTextField(multiline: true)`): as web (at least 80 high, grows with its content, padding 8 12, text starts at the top); the keyboard shows a new-line key.
+
 ## TopAppBar and BottomNavBar (batch 3b, all values **proposed**)
 
 No web spec. Based on the Sidebar and the navigation rules.
@@ -73,6 +101,9 @@ Dart (and Kotlin) reserve `default`, so two web names change. Figma and Code Con
 | TabsList `variant: default` (segmented) | `PlTabsVariant.segmented` |
 | Card `size: default` | `PlCardSize.md` |
 | Item `variant: default` | `PlListItemVariant.plain` |
+| Avatar `size: default` | `PlAvatarSize.md` |
+| Select / Input `size: default` | `PlSelectSize.md` (an alias of `PlTextFieldSize`) |
+| Toggle `variant: default` | `PlToggleVariant.plain` |
 
 All other variant names (`secondary`, `outline`, `ghost`, `destructive`, `link`) and `sm` are the same as the web.
 
@@ -82,4 +113,7 @@ All other variant names (`secondary`, `outline`, `ghost`, `destructive`, `link`)
 - Batch 2: `PlBadge`, `PlCard`, `PlTabs`, `PlAlert`.
 - Batch 3a: `PlDialog` / `showPlDialog`, `showPlAlertDialog`, `PlBottomSheet` / `showPlBottomSheet`, `PlSnackbar` / `showPlSnackbar`.
 - Batch 3b: `PlListItem` / `PlListGroup`, `PlTopAppBar`, `PlBottomNavBar`.
-- Not built yet: checkbox indeterminate state, button loading state, snackbar loading state (needs a spinner), Select, Avatar.
+- Batch 4: `PlSpinner` (+ button and snackbar loading states), `PlRadioGroup`, `PlSelect`, `PlAvatar` / `PlAvatarGroup`.
+- Batch 5: `PlStatCard`, `PlProgress`, `PlSkeleton` / `PlSkeletonGroup`, `PlEmpty`.
+- Batch 6: `PlSlider` / `PlRangeSlider`, `PlToggleGroup`, `PlAccordion`, `PlSeparator`, checkbox indeterminate, textarea.
+- Not built yet: Calendar and date pickers, BarChart, Collapsible, Pagination, Breadcrumb, Command, menus. DataTable and Sidebar are intentionally not ported (list rows and the bottom nav replace them).
