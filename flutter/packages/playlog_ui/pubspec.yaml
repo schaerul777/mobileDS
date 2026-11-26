@@ -1,0 +1,34 @@
+name: playlog_ui
+description: Playlog design system for Flutter (Android and iOS).
+version: 0.0.1
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  # Variable fonts (wght axis). PlTypeStyles sets fontVariations so every weight renders.
+  # Licence: fonts/OFL.txt (SIL Open Font License 1.1).
+  fonts:
+    - family: RedditSans
+      fonts:
+        - asset: fonts/RedditSans-Variable.ttf
+        - asset: fonts/RedditSans-Variable-Italic.ttf
+          style: italic
+    - family: RedditMono
+      fonts:
+        - asset: fonts/RedditMono-Variable.ttf
+    - family: FunnelDisplay
+      fonts:
+        - asset: fonts/FunnelDisplay-Variable.ttf

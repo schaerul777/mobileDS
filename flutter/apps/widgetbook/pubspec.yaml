@@ -1,0 +1,23 @@
+name: playlog_widgetbook
+description: Playground for the Playlog Flutter library (Widgetbook).
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.1
+  playlog_ui:
+    path: ../../packages/playlog_ui
+  widgetbook: ^3.25.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

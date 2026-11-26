@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Generated Dart/Kotlin tokens and icons must match tokens/ (synced from playlogDS).
+      - name: Token drift check
+        run: npm run tokens:check
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Resolve workspace
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Analyze library
+        working-directory: flutter/packages/playlog_ui
+        run: flutter analyze
+
+      - name: Test library
+        working-directory: flutter/packages/playlog_ui
+        run: flutter test
+
+      - name: Analyze playground
+        working-directory: flutter/apps/widgetbook
+        run: flutter analyze
+
+      - name: Test playground
+        working-directory: flutter/apps/widgetbook
+        run: flutter test
+
+      - name: Build playground (web)
+        working-directory: flutter/apps/widgetbook
+        run: flutter build web

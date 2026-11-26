@@ -1,0 +1,10 @@
+name: playlog_mobile_workspace
+description: Pub workspace for the Playlog Flutter library and its playground.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/playlog_ui
+  - apps/widgetbook

@@ -1,0 +1,13 @@
+{
+  "_note": "Mobile-only values, owned by mobileDS. Everything else comes from tokens.json (synced from playlogDS). See docs/MOBILE-SPECS.md.",
+  "size": {
+    "control-height": "48px",
+    "control-height-sm": "40px",
+    "min-touch-target": "48px"
+  },
+  "spacing": {
+    "_note": "Values from playlogDS COMPONENT-SPECS that are Tailwind steps on the web, not tokens.",
+    "field-gap": "6px",
+    "choice-gap": "10px"
+  }
+}

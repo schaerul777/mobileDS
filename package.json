@@ -1,0 +1,14 @@
+{
+  "name": "playlog-mobile-ds",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens:sync": "node tokens/sync.mjs",
+    "tokens:build": "node tokens/generate.mjs",
+    "tokens:check": "node tokens/generate.mjs --check"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
