@@ -19,6 +19,7 @@ const OUT = {
   dart: "flutter/packages/playlog_ui/lib/src/tokens/pl_tokens.g.dart",
   dartIcons: "flutter/packages/playlog_ui/lib/src/icons/pl_icons.g.dart",
   kotlin: "android/playlog-ui/src/main/kotlin/com/playlog/ui/tokens/PlTokens.kt",
+  kotlinIcons: "android/playlog-ui/src/main/kotlin/com/playlog/ui/icons/PlIcons.kt",
 }
 
 // Web-only sizes that make no sense on a phone. Everything else in tokens.json is carried over.
@@ -240,7 +241,7 @@ const dp = (n, v) => `val ${n} = ${num(v)}.dp`
 const ktEm = (em) => (em < 0 ? `(${num(em)}).em` : `${num(em)}.em`)
 
 const kotlin = `${header("//")}
-// PlFontFamilies (the Reddit Sans / Funnel Display / Reddit Mono FontFamily objects) is hand-written next to this file.
+// PlFontFamilies (the Reddit Sans / Funnel Display / Reddit Mono FontFamily objects) is hand-written in PlFonts.kt.
 @file:Suppress("unused")
 
 package com.playlog.ui.tokens
@@ -249,6 +250,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -284,6 +286,9 @@ ${ktObject("PlOpacity", "Opacities.", opacity, (n, v) => `const val ${n} = ${ktF
 
 ${ktObject("PlMotion", "Durations in milliseconds.", motion, (n, v) => `const val ${n}Millis = ${num(v)}`)}
 
+/** Line height split evenly above and below the text (Flutter: TextLeadingDistribution.even). */
+val PlLineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None)
+
 /** Playlog text styles. */
 object PlTypeStyles {
 ${typeStyles
@@ -293,6 +298,7 @@ ${typeStyles
       `fontSize = ${num(s.size)}.sp`,
       `lineHeight = ${num(s.lh)}.sp`,
       `fontWeight = FontWeight(${s.weight})`,
+      `lineHeightStyle = PlLineHeightStyle`,
     ]
     if (s.em !== undefined) parts.push(`letterSpacing = ${ktEm(s.em)}`)
     return `    /** ${s.token}: ${s.size}/${s.lh}, weight ${s.weight}.${s.upper ? " Uppercase the text yourself." : ""} */\n    val ${s.name} = TextStyle(${parts.join(", ")})`
@@ -359,8 +365,30 @@ ${icons
 }
 `
 
+const pascal = (name) => name.replace(/(^|-)([a-z0-9])/g, (_, __, ch) => ch.toUpperCase())
+const kotlinIcons = `${header("//")}
+// Icons from playlogDS packages/tokens/icons, on a 24x24 grid. Path data is kept as strings (constants,
+// not bytecode, so the class stays under the JVM's 64 KB initializer limit) and parsed on first use.
+// Commands: 0 x y move, 1 x y line, 2 x1 y1 x2 y2 x y cubic, 3 close.
+
+package com.playlog.ui.icons
+
+/** Every Playlog glyph. Draw one with \`PlIcon(PlIcons.Search, contentDescription = null)\`. */
+object PlIcons {
+${icons
+  .map(
+    (ic) =>
+      `    /** ${ic.name} (${ic.stroke ? "2px round stroke" : "filled, even-odd"}) */\n    val ${pascal(ic.name)} = PlIconData("${ic.name}", stroke = ${ic.stroke}, data = listOf(${ic.paths.map((d) => `"${encode(d)}"`).join(", ")}))`,
+  )
+  .join("\n")}
+
+    /** All glyphs, sorted by name (for the catalog and tests). */
+    val values: List<PlIconData> = listOf(${icons.map((ic) => pascal(ic.name)).join(", ")})
+}
+`
+
 // ---------- write or check ----------
-const outputs = { [OUT.dart]: dart, [OUT.dartIcons]: dartIcons, [OUT.kotlin]: kotlin }
+const outputs = { [OUT.dart]: dart, [OUT.dartIcons]: dartIcons, [OUT.kotlin]: kotlin, [OUT.kotlinIcons]: kotlinIcons }
 const check = process.argv.includes("--check")
 const stale = []
 for (const [file, content] of Object.entries(outputs)) {
