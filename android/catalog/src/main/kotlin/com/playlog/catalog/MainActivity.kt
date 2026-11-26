@@ -16,11 +16,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.playlog.ui.components.PlAlert
+import com.playlog.ui.components.PlAlertVariant
+import com.playlog.ui.components.PlBadge
+import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlCard
+import com.playlog.ui.components.PlTab
+import com.playlog.ui.components.PlTabs
+import com.playlog.ui.components.PlTabsVariant
 import com.playlog.ui.components.PlButtonSize
 import com.playlog.ui.components.PlButtonVariant
 import com.playlog.ui.components.PlCheckbox
@@ -50,6 +59,7 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var name by remember { mutableStateOf("") }
     var agreed by remember { mutableStateOf(false) }
     var notify by remember { mutableStateOf(true) }
+    var tab by remember { mutableIntStateOf(0) }
 
     Column(
         Modifier
@@ -81,6 +91,44 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
             placeholder = "Summer launch",
             hint = "Shown on reports.",
             errorText = if (name.length in 1..2) "Use at least 3 characters." else null,
+        )
+
+        Text("BADGE", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(PlSpacing.space2),
+            verticalArrangement = Arrangement.spacedBy(PlSpacing.space2),
+        ) {
+            PlBadgeVariant.entries.forEach { PlBadge(it.name.lowercase(), variant = it) }
+            PlBadge("Live", variant = PlBadgeVariant.Success, dot = true)
+            PlBadge("Scheduled", variant = PlBadgeVariant.Info, icon = PlIcons.Calendar)
+        }
+
+        Text("TABS", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlTabs(
+            listOf(PlTab("Overview", count = 4), PlTab("Campaigns", count = 12), PlTab("Screens"), PlTab("Archived", enabled = false)),
+            selectedIndex = tab,
+            onSelectedIndexChange = { tab = it },
+        )
+        PlTabs(listOf(PlTab("Day"), PlTab("Week"), PlTab("Month")), selectedIndex = 1, onSelectedIndexChange = {}, variant = PlTabsVariant.Segmented)
+
+        Text("CARD", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlCard(
+            title = "Impressions",
+            description = "Last 7 days",
+            actions = { PlIconButton(PlIcons.More, "More options", onClick = {}, variant = PlButtonVariant.Ghost, size = PlButtonSize.Sm) },
+            footer = { PlBadge("+12%", variant = PlBadgeVariant.Success, icon = PlIcons.TrendUp) },
+        ) { Text("1.24M", style = PlTypeStyles.kpi, color = c.inkHeading) }
+
+        Text("ALERT", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlAlert(title = "Neutral alert", description = "Your weekly report is ready.", icon = PlIcons.Info)
+        PlAlert(title = "Success", description = "Campaign published.", icon = PlIcons.Check, variant = PlAlertVariant.Success)
+        PlAlert(title = "Warning", description = "A screen went offline.", icon = PlIcons.Warning, variant = PlAlertVariant.Warning)
+        PlAlert(
+            title = "Error",
+            description = "Upload failed.",
+            icon = PlIcons.AlertCircle,
+            variant = PlAlertVariant.Destructive,
+            action = { PlIconButton(PlIcons.Close, "Dismiss", onClick = {}, variant = PlButtonVariant.Ghost, size = PlButtonSize.Sm) },
         )
 
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)

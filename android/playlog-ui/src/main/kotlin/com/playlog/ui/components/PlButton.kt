@@ -2,7 +2,6 @@ package com.playlog.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import com.playlog.ui.foundation.PlInteraction
 import com.playlog.ui.foundation.collectPlInteraction
 import com.playlog.ui.foundation.plFastTween
+import com.playlog.ui.foundation.plBorderBox
 import com.playlog.ui.foundation.plFocusRing
 import com.playlog.ui.icons.PlIcon
 import com.playlog.ui.icons.PlIconData
@@ -146,7 +146,7 @@ private fun PlButtonFrame(
             .then(if (iconOnly) Modifier.size(height) else Modifier.defaultMinSize(minHeight = height))
             .background(fill, shape)
             // 1 dp edge on every variant (transparent when not visible), as on the web.
-            .border(PlStroke.borderWidth, colors.border, shape)
+            .plBorderBox(PlStroke.borderWidth, colors.border, shape)
             .then(if (iconOnly) Modifier else Modifier.padding(horizontal = padX)),
         contentAlignment = Alignment.Center,
     ) {

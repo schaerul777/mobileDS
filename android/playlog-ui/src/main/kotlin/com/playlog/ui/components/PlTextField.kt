@@ -2,7 +2,6 @@ package com.playlog.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.VisualTransformation
 import com.playlog.ui.foundation.plFastTween
+import com.playlog.ui.foundation.plBorderBox
 import com.playlog.ui.foundation.plFocusRing
 import com.playlog.ui.theme.PlaylogTheme
 import com.playlog.ui.tokens.PlOpacity
@@ -123,7 +123,7 @@ fun PlTextField(
                         .defaultMinSize(minHeight = height)
                         // The fill stays card (surface) in the error state too.
                         .background(c.surface, shape)
-                        .border(PlStroke.borderWidth, edge, shape)
+                        .plBorderBox(PlStroke.borderWidth, edge, shape)
                         .padding(horizontal = PlSpacing.space3, vertical = PlSpacing.space2),
                     contentAlignment = Alignment.CenterStart,
                 ) {

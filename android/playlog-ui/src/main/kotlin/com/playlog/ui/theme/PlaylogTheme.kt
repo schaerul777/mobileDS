@@ -2,6 +2,8 @@ package com.playlog.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -31,8 +33,14 @@ fun PlaylogTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composabl
         MaterialTheme(
             colorScheme = plColorScheme(colors, darkTheme),
             typography = PlTypography,
-            content = content,
-        )
+        ) {
+            // A plain Text() gets Playlog ink and the body-sm style (as the Flutter theme's default text style).
+            CompositionLocalProvider(
+                LocalContentColor provides colors.ink,
+                LocalTextStyle provides PlTypeStyles.bodySm,
+                content = content,
+            )
+        }
     }
 }
 

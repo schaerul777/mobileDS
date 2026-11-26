@@ -107,6 +107,14 @@ Dart (and Kotlin) reserve `default`, so two web names change. Figma and Code Con
 
 All other variant names (`secondary`, `outline`, `ghost`, `destructive`, `link`) and `sm` are the same as the web.
 
+## Status (Compose)
+
+Ported and tested: batch 1 (`PlButton`, `PlIconButton`, `PlTextField`, `PlCheckbox`, `PlSwitch`) and batch 2 (`PlBadge`, `PlCard`, `PlTabs`, `PlAlert`). The same variants, sizes and tokens as Flutter; Kotlin names drop the `default` workaround differently: enum entries are PascalCase (`PlButtonVariant.Primary`, `PlBadgeVariant.Brand`, `PlTabsVariant.Segmented`). Compose-specific notes:
+
+- Borders **take up space** (`plBorderBox`), so a 24 dp padded card is 25 dp from its outer edge, as on the web and in Flutter.
+- `PlaylogTheme` also sets the default `Text` color (ink) and style (body-sm), so a plain `Text("...")` inside it looks right.
+- Geometry tests that depend on text sizes run in Robolectric's native graphics mode (the legacy mode measures every glyph as 1 px wide).
+
 ## Status (Flutter)
 
 - Batch 1: `PlButton` (+ `PlButton.icon`), `PlTextField`, `PlCheckbox`, `PlSwitch`.
