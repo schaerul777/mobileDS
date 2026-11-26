@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -17,11 +23,25 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.playlog.ui.components.PlAlert
 import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.showPlSnackbar
+import com.playlog.ui.components.PlTopAppBar
+import com.playlog.ui.components.PlSnackbarStatus
+import com.playlog.ui.components.PlSnackbarHost
+import com.playlog.ui.components.PlNavDestination
+import com.playlog.ui.components.PlListItem
+import com.playlog.ui.components.PlListGroup
+import com.playlog.ui.components.PlListDivider
+import com.playlog.ui.components.PlDialog
+import com.playlog.ui.components.PlBottomSheet
+import com.playlog.ui.components.PlBottomNavBar
+import com.playlog.ui.components.PlBackButton
+import com.playlog.ui.components.PlAlertDialog
 import com.playlog.ui.components.PlCard
 import com.playlog.ui.components.PlTab
 import com.playlog.ui.components.PlTabs
@@ -57,6 +77,23 @@ class ScreenshotTest {
     @Test fun batch2Light() = capture(dark = false, name = "batch2_light") { Batch2() }
 
     @Test fun batch2Dark() = capture(dark = true, name = "batch2_dark") { Batch2() }
+
+    @Test fun shellLight() = captureScreen(dark = false, name = "batch3_shell_light") { Shell() }
+
+    @Test fun shellDark() = captureScreen(dark = true, name = "batch3_shell_dark") { Shell() }
+
+    @Test fun dialogLight() = captureScreen(dark = false, name = "batch3_dialog_light") { DialogDemo() }
+
+    @Test fun alertDialogDark() = captureScreen(dark = true, name = "batch3_alert_dialog_dark") { AlertDialogDemo() }
+
+    @Test fun sheetLight() = captureScreen(dark = false, name = "batch3_sheet_light") { SheetDemo() }
+
+    /** Whole-screen capture: includes dialogs and sheets, which live in their own windows. */
+    private fun captureScreen(dark: Boolean, name: String, content: @Composable () -> Unit) {
+        compose.setContent { PlaylogTheme(darkTheme = dark) { content() } }
+        compose.waitForIdle()
+        captureScreenRoboImage("build/outputs/roborazzi/$name.png")
+    }
 
     private fun capture(dark: Boolean, name: String, content: @Composable () -> Unit = { Batch1() }) {
         compose.setContent { PlaylogTheme(darkTheme = dark) { content() } }
@@ -120,5 +157,99 @@ private fun Batch2() {
             variant = PlAlertVariant.Destructive,
             action = { PlIconButton(PlIcons.Close, "Dismiss", onClick = {}, variant = PlButtonVariant.Ghost, size = PlButtonSize.Sm) },
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Shell() {
+    val c = PlaylogTheme.colors
+    var tab by remember { mutableIntStateOf(0) }
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(Unit) { snackbar.showPlSnackbar("Report saved", "Jakarta Roadside", PlSnackbarStatus.Success, actionLabel = "Undo") }
+    Scaffold(
+        containerColor = c.bg,
+        topBar = {
+            PlTopAppBar(
+                "Screens",
+                navigationIcon = { PlBackButton(onClick = {}) },
+                actions = {
+                    PlIconButton(PlIcons.Search, "Search", onClick = {}, variant = PlButtonVariant.Ghost)
+                    PlIconButton(PlIcons.More, "More", onClick = {}, variant = PlButtonVariant.Ghost)
+                },
+            )
+        },
+        bottomBar = {
+            PlBottomNavBar(
+                listOf(
+                    PlNavDestination(PlIcons.Home, "Home"),
+                    PlNavDestination(PlIcons.Tv, "Screens"),
+                    PlNavDestination(PlIcons.ChatCheck, "Inbox", count = 3),
+                    PlNavDestination(PlIcons.Settings, "Settings"),
+                ),
+                selectedIndex = tab,
+                onSelectedIndexChange = { tab = it },
+            )
+        },
+        snackbarHost = { PlSnackbarHost(snackbar) },
+    ) { padding ->
+        Column(Modifier.padding(padding).padding(PlSpacing.space4)) {
+            PlListGroup(separated = true) {
+                PlListItem("Sudirman Billboard", description = "Roadside · Jakarta", icon = PlIcons.MonitorPlay, showChevron = true, onClick = {}, selected = true,
+                    trailing = { PlBadge("Live", variant = PlBadgeVariant.Success, dot = true) })
+                PlListDivider()
+                PlListItem("Blok M Station", description = "Transit · Jakarta", icon = PlIcons.MonitorPlay, showChevron = true, onClick = {},
+                    trailing = { PlBadge("Offline", variant = PlBadgeVariant.Destructive, dot = true) })
+                PlListDivider()
+                PlListItem("Senayan Plaza", description = "Place-based", icon = PlIcons.MonitorPlay, showChevron = true, onClick = {})
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialogDemo() {
+    Box(Modifier.background(PlaylogTheme.colors.bg).fillMaxSize()) { Text("Page behind the dialog") }
+    PlDialog(
+        onDismissRequest = {},
+        title = "Rename report",
+        description = "The new name shows on the dashboard and in exports.",
+        actions = listOf(
+            { m -> PlButton("Cancel", onClick = {}, modifier = m, variant = PlButtonVariant.Outline) },
+            { m -> PlButton("Save", onClick = {}, modifier = m) },
+        ),
+    ) { PlTextField(value = "", onValueChange = {}, label = "Report name", placeholder = "Weekly reach") }
+}
+
+@Composable
+private fun AlertDialogDemo() {
+    Box(Modifier.background(PlaylogTheme.colors.bg).fillMaxSize())
+    PlAlertDialog(
+        onDismissRequest = {},
+        title = "Delete campaign?",
+        description = "This removes the campaign from 42 screens. You cannot undo this.",
+        actionLabel = "Delete",
+        onAction = {},
+        destructive = true,
+        icon = PlIcons.Trash,
+    )
+}
+
+@Composable
+private fun SheetDemo() {
+    Box(Modifier.background(PlaylogTheme.colors.bg).fillMaxSize())
+    PlBottomSheet(
+        onDismissRequest = {},
+        title = "Filter screens",
+        description = "Choose which screens the dashboard shows.",
+        actions = listOf(
+            { m -> PlButton("Reset", onClick = {}, modifier = m, variant = PlButtonVariant.Outline) },
+            { m -> PlButton("Apply", onClick = {}, modifier = m) },
+        ),
+    ) {
+        PlCheckbox(checked = true, onCheckedChange = {}, label = "Roadside")
+        PlCheckbox(checked = true, onCheckedChange = {}, label = "Transit")
+        PlCheckbox(checked = false, onCheckedChange = {}, label = "Place-based")
+        PlSwitch(checked = true, onCheckedChange = {}, label = "Online screens only")
     }
 }

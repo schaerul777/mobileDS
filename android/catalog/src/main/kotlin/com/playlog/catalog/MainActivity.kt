@@ -15,6 +15,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +31,15 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.showPlSnackbar
+import com.playlog.ui.components.PlSnackbarStatus
+import com.playlog.ui.components.PlSnackbarHost
+import com.playlog.ui.components.PlListItem
+import com.playlog.ui.components.PlListGroup
+import com.playlog.ui.components.PlListDivider
+import com.playlog.ui.components.PlDialog
+import com.playlog.ui.components.PlBottomSheet
+import com.playlog.ui.components.PlAlertDialog
 import com.playlog.ui.components.PlCard
 import com.playlog.ui.components.PlTab
 import com.playlog.ui.components.PlTabs
@@ -60,7 +74,13 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var agreed by remember { mutableStateOf(false) }
     var notify by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
+    var showDialog by remember { mutableStateOf(false) }
+    var showAlert by remember { mutableStateOf(false) }
+    var showSheet by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
+    Box(Modifier.fillMaxSize().background(c.bg)) {
     Column(
         Modifier
             .fillMaxSize()
@@ -131,8 +151,66 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
             action = { PlIconButton(PlIcons.Close, "Dismiss", onClick = {}, variant = PlButtonVariant.Ghost, size = PlButtonSize.Sm) },
         )
 
+        Text("LIST ITEMS", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlListGroup(separated = true) {
+            PlListItem("Sudirman Billboard", description = "Roadside · Jakarta", icon = PlIcons.MonitorPlay, showChevron = true, onClick = {}, selected = true,
+                trailing = { PlBadge("Live", variant = PlBadgeVariant.Success, dot = true) })
+            PlListDivider()
+            PlListItem("Blok M Station", description = "Transit · Jakarta", icon = PlIcons.MonitorPlay, showChevron = true, onClick = {},
+                trailing = { PlBadge("Offline", variant = PlBadgeVariant.Destructive, dot = true) })
+        }
+
+        Text("OVERLAYS", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(PlSpacing.space2),
+            verticalArrangement = Arrangement.spacedBy(PlSpacing.space2),
+        ) {
+            PlButton("Dialog", onClick = { showDialog = true }, variant = PlButtonVariant.Outline)
+            PlButton("Alert dialog", onClick = { showAlert = true }, variant = PlButtonVariant.Destructive)
+            PlButton("Bottom sheet", onClick = { showSheet = true }, variant = PlButtonVariant.Outline)
+            PlButton("Snackbar", onClick = { scope.launch { snackbar.showPlSnackbar("Report saved", "Jakarta Roadside", PlSnackbarStatus.Success, actionLabel = "Undo") } }, variant = PlButtonVariant.Secondary)
+        }
+        if (showDialog) {
+            PlDialog(
+                onDismissRequest = { showDialog = false },
+                title = "Rename report",
+                description = "The new name shows on the dashboard and in exports.",
+                actions = listOf(
+                    { m -> PlButton("Cancel", onClick = { showDialog = false }, modifier = m, variant = PlButtonVariant.Outline) },
+                    { m -> PlButton("Save", onClick = { showDialog = false }, modifier = m) },
+                ),
+            ) { PlTextField(value = name, onValueChange = { name = it }, label = "Report name", placeholder = "Weekly reach") }
+        }
+        if (showAlert) {
+            PlAlertDialog(
+                onDismissRequest = { showAlert = false },
+                title = "Delete campaign?",
+                description = "This removes the campaign from 42 screens. You cannot undo this.",
+                actionLabel = "Delete",
+                onAction = { showAlert = false },
+                destructive = true,
+                icon = PlIcons.Trash,
+            )
+        }
+        if (showSheet) {
+            PlBottomSheet(
+                onDismissRequest = { showSheet = false },
+                title = "Filter screens",
+                description = "Choose which screens the dashboard shows.",
+                actions = listOf(
+                    { m -> PlButton("Reset", onClick = { showSheet = false }, modifier = m, variant = PlButtonVariant.Outline) },
+                    { m -> PlButton("Apply", onClick = { showSheet = false }, modifier = m) },
+                ),
+            ) {
+                PlCheckbox(checked = agreed, onCheckedChange = { agreed = it }, label = "Roadside")
+                PlSwitch(checked = notify, onCheckedChange = { notify = it }, label = "Online screens only")
+            }
+        }
+
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)
         PlCheckbox(checked = agreed, onCheckedChange = { agreed = it }, label = "I agree to the terms")
         PlSwitch(checked = notify, onCheckedChange = { notify = it }, label = "Notifications", description = "When a screen goes offline")
+    }
+    PlSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding())
     }
 }
