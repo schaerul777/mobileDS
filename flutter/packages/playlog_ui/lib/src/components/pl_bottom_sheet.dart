@@ -17,6 +17,7 @@ class PlBottomSheet extends StatelessWidget {
     this.actions = const [],
     this.showHandle = true,
     this.showCloseButton = true,
+    this.bodyPadding = const EdgeInsets.symmetric(horizontal: PlSpacing.space5),
   });
 
   final String? title;
@@ -31,6 +32,9 @@ class PlBottomSheet extends StatelessWidget {
   /// The 40x4 swipe handle (hidden from screen readers).
   final bool showHandle;
   final bool showCloseButton;
+
+  /// Padding around [child]. Default 0 24; wide content such as a calendar uses less so its touch targets stay 48 dp.
+  final EdgeInsetsGeometry bodyPadding;
 
   static const double handleWidth = 40;
   static const double handleHeight = 4;
@@ -51,7 +55,7 @@ class PlBottomSheet extends StatelessWidget {
       if (child != null)
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: side),
+            padding: bodyPadding,
             child: DefaultTextStyle.merge(
               style: PlTypeStyles.bodySm.copyWith(color: c.ink),
               child: child!,
