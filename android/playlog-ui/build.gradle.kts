@@ -18,6 +18,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // java.time (the calendar's LocalDate) on API 24 and 25.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     testOptions {
@@ -29,6 +31,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     val bom = platform(libs.compose.bom)
     api(bom)
     api(libs.compose.ui)

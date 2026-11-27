@@ -20,10 +20,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // java.time (the calendar's LocalDate) on API 24 and 25.
+        isCoreLibraryDesugaringEnabled = true
     }
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":playlog-ui"))
     implementation(libs.activity.compose)
     debugImplementation(libs.compose.ui.tooling)

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
@@ -43,7 +44,7 @@ val LocalPlBottomSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 /**
  * The Playlog bottom sheet (playlogDS COMPONENT-SPECS "Drawer"): full width, radius 8 on the top corners, popover
  * fill, scrim without blur. A 40x4 handle (decorative), optional close button, header (padding 24 24 0), a scrolling
- * body (padding 0 24) under a fixed header and footer, and footer buttons stacked full width with the main action on
+ * body (padding 0 24, or [bodyPadding]; a calendar uses 8 dp sides) under a fixed header and footer, and footer buttons stacked full width with the main action on
  * top; 16 dp between the three. At most the screen height minus 48 dp. Swipe down, the back button or a tap on the
  * scrim call [onDismissRequest]; the sheet slides away first.
  *
@@ -59,6 +60,7 @@ fun PlBottomSheet(
     actions: List<@Composable (Modifier) -> Unit> = emptyList(),
     showHandle: Boolean = true,
     showCloseButton: Boolean = true,
+    bodyPadding: PaddingValues = PaddingValues(horizontal = PlSpacing.space5),
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = PlaylogTheme.colors
@@ -109,7 +111,7 @@ fun PlBottomSheet(
                 }
                 if (content != null) {
                     Column(
-                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = side),
+                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bodyPadding),
                         content = content,
                     )
                 }

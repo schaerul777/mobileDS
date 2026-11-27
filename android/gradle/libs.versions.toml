@@ -5,9 +5,11 @@ compose-bom = "2026.09.00"
 activity-compose = "1.13.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
+desugar-jdk-libs = "2.1.5"
 roborazzi = "1.79.0"
 
 [libraries]
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar-jdk-libs" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
 compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }

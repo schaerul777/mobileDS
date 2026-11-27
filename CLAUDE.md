@@ -44,6 +44,7 @@ Android Studio (its bundled JDK and the SDK) and the Gradle wrapper (`android/gr
 - Screenshots (Roborazzi): `./gradlew :playlog-ui:recordRoborazziDebug`, written to `playlog-ui/build/outputs/roborazzi/`.
 - Catalog app: `./gradlew :catalog:assembleDebug`, then install `catalog/build/outputs/apk/debug/catalog-debug.apk` on an emulator or device.
 - Pinned on purpose: the Compose BOM is **2026.09.00** because 2026.11.01 (Compose 1.13) needs `compileSdk` 37.1 or later and Android Studio installed 37.0; Robolectric runs at **API 36** (`src/test/resources/robolectric.properties`) because 4.18 does not support 37 yet. Raise both together when the SDK and Robolectric allow it.
+- `java.time` is used by the calendar; `playlog-ui` and `catalog` turn on core library desugaring (`desugar_jdk_libs` in `libs.versions.toml`) because minSdk is 24. Any app consuming the library must enable it too.
 - Compose accessibility rules learned the hard way: put `clickable` / `toggleable` **outermost**, then `minimumInteractiveComponentSize`, then the visual modifiers, so the 48 dp target is the semantics node and shows the pressed state; put names and states on the interactive node itself (never `mergeDescendants` over a text field, which loses its edit role and focus action).
 
 ## Core principles (same as playlogDS)

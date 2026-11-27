@@ -32,6 +32,10 @@ import com.playlog.ui.components.PlAlertVariant
 import com.playlog.ui.components.PlBadge
 import com.playlog.ui.components.PlBadgeVariant
 import com.playlog.ui.components.PlButton
+import com.playlog.ui.components.PlRangeCalendar
+import com.playlog.ui.components.PlDateRangePicker
+import com.playlog.ui.components.PlDateRange
+import com.playlog.ui.components.PlDatePicker
 import com.playlog.ui.components.PlToggleVariant
 import com.playlog.ui.components.PlToggleItem
 import com.playlog.ui.components.PlToggleGroup
@@ -125,6 +129,10 @@ class ScreenshotTest {
     @Test fun batch6Light() = captureScreen(dark = false, name = "batch6_light") { Batch6() }
 
     @Test fun batch6Dark() = captureScreen(dark = true, name = "batch6_dark") { Batch6() }
+
+    @Test fun batch7Light() = captureScreen(dark = false, name = "batch7_light") { Batch7() }
+
+    @Test fun batch7Dark() = captureScreen(dark = true, name = "batch7_dark") { Batch7() }
 
     @Test fun shellLight() = captureScreen(dark = false, name = "batch3_shell_light") { Shell() }
 
@@ -411,5 +419,22 @@ private fun Batch6() {
         PlCheckbox(checked = false, onCheckedChange = {}, label = "Select all screens", indeterminate = true)
         PlCheckbox(checked = true, onCheckedChange = {}, label = "Sudirman Billboard", modifier = Modifier.padding(start = PlSpacing.space6))
         PlTextField("", {}, label = "Notes", placeholder = "Anything the team should know?", hint = "Grows as you type.", multiline = true)
+    }
+}
+
+@Composable
+private fun Batch7() {
+    val c = PlaylogTheme.colors
+    val today = java.time.LocalDate.of(2026, 11, 19)
+    Column(
+        Modifier.background(c.bg).padding(horizontal = PlSpacing.space2, vertical = PlSpacing.space4).width(379.dp),
+        verticalArrangement = Arrangement.spacedBy(PlSpacing.space3),
+    ) {
+        PlRangeCalendar(PlDateRange(java.time.LocalDate.of(2026, 11, 10), java.time.LocalDate.of(2026, 11, 25)), {}, today = today)
+        Column(Modifier.padding(horizontal = PlSpacing.space2), verticalArrangement = Arrangement.spacedBy(PlSpacing.space3)) {
+            PlDatePicker(today, {}, label = "Start date", hint = "When the campaign goes live.", clearable = true)
+            PlDatePicker(null, {}, label = "Invoice date", errorText = "Choose a date.")
+            PlDateRangePicker(PlDateRange(today, java.time.LocalDate.of(2026, 11, 26)), {}, label = "Report period")
+        }
     }
 }

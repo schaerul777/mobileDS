@@ -67,7 +67,13 @@ import com.playlog.ui.components.PlButtonSize
 import com.playlog.ui.components.PlButtonVariant
 import com.playlog.ui.components.PlAccordion
 import com.playlog.ui.components.PlAccordionItem
+import com.playlog.ui.components.PlCalendar
 import com.playlog.ui.components.PlCheckbox
+import com.playlog.ui.components.PlDatePicker
+import com.playlog.ui.components.PlDateRange
+import com.playlog.ui.components.PlDateRangePicker
+import com.playlog.ui.components.PlDateRangePreset
+import com.playlog.ui.components.PlRangeCalendar
 import com.playlog.ui.components.PlRangeSlider
 import com.playlog.ui.components.PlSeparator
 import com.playlog.ui.components.PlSlider
@@ -78,6 +84,7 @@ import com.playlog.ui.components.PlIconButton
 import com.playlog.ui.components.PlSwitch
 import com.playlog.ui.components.PlTextField
 import com.playlog.ui.icons.PlIcons
+import java.time.LocalDate
 import kotlin.math.roundToInt
 import com.playlog.ui.theme.PlaylogTheme
 import com.playlog.ui.tokens.PlSpacing
@@ -115,6 +122,11 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var range by remember { mutableStateOf(setOf("week")) }
     var screens by remember { mutableStateOf(mapOf("Sudirman Billboard" to true, "Blok M Station" to false, "Senayan Plaza" to true)) }
     var notes by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf<LocalDate?>(null) }
+    var endDate by remember { mutableStateOf<LocalDate?>(LocalDate.now()) }
+    var period by remember { mutableStateOf<PlDateRange?>(null) }
+    var calDate by remember { mutableStateOf<LocalDate?>(null) }
+    var calRange by remember { mutableStateOf<PlDateRange?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -368,6 +380,18 @@ private fun Catalog(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
         PlSeparator()
         PlTextField(notes, { notes = it }, label = "Notes", placeholder = "Anything the team should know?", hint = "Grows as you type.", multiline = true)
         PlTextField("", {}, label = "Notes (error)", multiline = true, errorText = "Add at least one sentence.")
+
+        Text("CALENDAR", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlCalendar(calDate, { calDate = it })
+        Text("RANGE CALENDAR (TAP THE START, THEN THE END)", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlRangeCalendar(calRange, { calRange = it })
+
+        Text("DATE PICKER", style = PlTypeStyles.eyebrow, color = c.inkMuted)
+        PlDatePicker(date, { date = it }, label = "Start date", hint = "When the campaign goes live.", clearable = true, minDate = LocalDate.now())
+        PlDatePicker(endDate, { endDate = it }, label = "End date", clearable = true)
+        PlDatePicker(null, {}, label = "Invoice date", errorText = "Choose a date.")
+        PlDatePicker(null, null, label = "Disabled")
+        PlDateRangePicker(period, { period = it }, label = "Report period", clearable = true, presets = PlDateRangePreset.defaults())
 
         Text("CHECKBOX AND SWITCH", style = PlTypeStyles.eyebrow, color = c.inkMuted)
         PlCheckbox(checked = agreed, onCheckedChange = { agreed = it }, label = "I agree to the terms")
